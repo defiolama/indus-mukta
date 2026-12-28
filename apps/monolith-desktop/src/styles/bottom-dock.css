@@ -1,0 +1,106 @@
+.bottom-dock-resizer { height: 3px; flex: none; cursor: row-resize; touch-action: none; }
+.bottom-dock-resizer::after { display: block; width: 48px; height: 2px; margin: 1px auto 0; border-radius: var(--radius-pill); content: ""; background: transparent; }
+.bottom-dock-resizer:hover::after,
+.bottom-dock-resizer.dragging::after { background: var(--line-strong); }
+.bottom-dock-head { height: 36px; min-height: 36px; padding: 0 8px 0 14px; border-bottom: 1px solid var(--line); background: var(--surface); }
+.bottom-dock-head .panel-tabs { height: 36px; gap: 16px; }
+.bottom-dock-head .panel-tabs button { height: 36px; min-width: 28px; padding: 0; border-bottom: 2px solid transparent; border-radius: 0; background: transparent; font-size: 12px; }
+.bottom-dock-head .panel-tabs button.active { color: var(--foreground); background: transparent; border-bottom-color: var(--primary); }
+.bottom-dock-head .panel-tabs button:hover { background: transparent; }
+.bottom-dock-content { background: var(--surface); }
+.bottom-dock-collapsed-bar { height: 27px; min-height: 27px; display: flex; align-items: center; justify-content: space-between; padding: 0 8px 0 12px; color: var(--muted); font-size: 12px; }
+.bottom-dock-collapsed-bar span { display: inline-flex; align-items: center; gap: 7px; }
+.bottom-dock-collapsed-bar button { width: 28px; height: 28px; display: grid; place-items: center; border: 0; border-radius: var(--radius-small); color: var(--muted); background: transparent; }
+.bottom-dock-collapsed-bar button:hover { color: var(--foreground); background: var(--surface-hover); }
+
+/* Terminal 工作台：标签栏、shell 状态条与 xterm 内容区保持清晰层级。
+   底栏 chrome 与主区共享同一画布（§3.1）；终端内容区样式（.terminal-view-*）不属于本层。 */
+.bottom-dock-shell {
+  margin-top: 0;
+  overflow: hidden;
+  border-top: 1px solid var(--line);
+  border-left: 0;
+  border-radius: 0;
+  background: var(--background);
+  box-shadow: none;
+}
+.bottom-dock { min-height: 0; overflow: hidden; color: var(--foreground); background: transparent; }
+.bottom-dock-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: 28px;
+  min-height: 28px;
+  padding: 0 8px;
+  border-top: 0;
+  border-bottom: 1px solid var(--line);
+  background: transparent;
+}
+.bottom-dock-tab-strip,
+.bottom-dock-tools,
+.bottom-dock-view-tabs { display: flex; align-items: center; min-width: 0; }
+.bottom-dock-tab-strip { gap: 3px; }
+.bottom-dock-terminal-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  height: 23px;
+  padding: 0 6px 0 7px;
+  border: 0;
+  border-radius: 8px;
+  color: var(--foreground);
+  background: var(--surface-soft);
+  box-shadow: var(--shadow-control);
+  font-size: 12px;
+  font-weight: 600;
+}
+.bottom-dock-terminal-tab span:not(.bottom-dock-tab-close) { overflow: hidden; max-width: 240px; text-overflow: ellipsis; white-space: nowrap; }
+.bottom-dock-terminal-tab svg:first-child { color: var(--muted); }
+.bottom-dock-new-tab,
+.bottom-dock-icon-button {
+  width: 23px;
+  height: 23px;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  color: var(--muted);
+  background: transparent;
+}
+.bottom-dock-new-tab:hover,
+.bottom-dock-icon-button:hover { color: var(--foreground); background: var(--surface-hover); }
+.bottom-dock-tools { gap: 3px; }
+.bottom-dock-view-tabs { gap: 2px; }
+.bottom-dock-view-tabs button {
+  height: 23px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 7px;
+  color: var(--muted-2);
+  background: transparent;
+  font-size: 12px;
+}
+.bottom-dock-view-tabs button:hover,
+.bottom-dock-view-tabs button.active { color: var(--foreground); background: var(--surface-hover); }
+.bottom-dock-badge { min-width: 15px; padding: 1px 4px; border-radius: 999px; color: var(--surface); background: var(--danger); font-size: 11px; text-align: center; }
+.bottom-dock-content { min-height: 0; overflow: hidden; background: transparent; }
+.terminal-view-shell { height: 100%; min-height: 0; display: flex; flex-direction: column; color: var(--foreground); background: var(--surface); }
+.terminal-view-toolbar { min-height: 18px; height: 18px; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 8px; color: var(--foreground); background: var(--surface); font-size: 11px; }
+.terminal-view-title { display: flex; align-items: center; gap: 8px; min-width: 0; }
+/* 标题现为 "shell — 实际 cwd"，长路径按省略号截断，不撑破 18px 工具条 */
+.terminal-view-title strong { color: var(--foreground); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.terminal-status-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--success); box-shadow: 0 0 0 3px color-mix(in srgb, var(--success) 12%, transparent); }
+.terminal-view-container { min-height: 0; flex: 1; padding: 0 8px; overflow: hidden; background: var(--surface); outline: none; }
+.terminal-view-container .xterm { height: 100%; padding: 0 2px; }
+.terminal-view-container .xterm-viewport { background: var(--surface) !important; }
+.terminal-view-container .xterm-screen { padding-top: 0; }
+@media (max-width: 800px) {
+  .bottom-dock-view-tabs button span { display: none; }
+}

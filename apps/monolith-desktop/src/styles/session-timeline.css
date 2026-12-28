@@ -1,0 +1,1115 @@
+/* ── Session 时间线（思考块 / 工具行 / 子代理块 / 错误行 / markdown） ──
+   颜色全部复用现有 token 与既有状态色，不引入新色值。 */
+
+/* 消息列宽度：min(760px, 100% - 40px)；相邻块 8px 紧凑刻度（对照 Claude Code / Cursor 的时间线密度） */
+.session-thread {
+  width: min(760px, calc(100% - 40px));
+  max-width: none;
+  margin: 0 auto;
+  padding: 28px 0 44px;
+  display: grid;
+  /* minmax(0, 1fr)：轨道不得因子项 min-content 被撑宽，窄列时子项可收缩 */
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+
+.session-page-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 26px;
+  color: var(--muted-2);
+  font-size: 12px;
+}
+
+/* ── 思考块：单行低对比状态，可展开 ──
+   过程行降档：12px muted、24px 行高、glyph 与文字 4px 间距，退到正文之后 */
+.thinking-block { display: grid; gap: 3px; }
+.thinking-head {
+  min-height: 24px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  width: fit-content;
+  max-width: 100%;
+  padding: 1px 6px;
+  margin-left: -6px;
+  border: 0;
+  border-radius: 6px;
+  color: var(--muted);
+  background: transparent;
+  font-size: 12px;
+  text-align: left;
+}
+.thinking-head:not(:disabled):hover { color: var(--foreground); background: var(--surface-hover); }
+.thinking-head:disabled { cursor: default; }
+.thinking-head svg { flex: none; color: var(--muted-2); }
+/* ✻ 记号：进行中步进旋转（与 MosaicSpinner / 侧栏同款 steps(8) .8s 节奏，
+   只动 transform，合成器友好），完成静止 */
+.thinking-glyph { flex: none; color: var(--muted-2); font-size: 12px; line-height: 1; }
+.thinking-glyph.is-live { animation: thinking-glyph-spin .8s steps(8, end) infinite; }
+@keyframes thinking-glyph-spin { to { transform: rotate(360deg); } }
+/* chevron 仅 hover / 键盘聚焦 / 展开态浮现：整行可点，常态不摆图标 */
+.thinking-chevron { opacity: 0; transition: opacity .12s ease; }
+.thinking-head:hover .thinking-chevron,
+.thinking-head:focus-visible .thinking-chevron,
+.thinking-head[aria-expanded="true"] .thinking-chevron { opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .thinking-glyph.is-live { animation: none; }
+  .thinking-chevron { transition: none; }
+}
+.thinking-truncated { color: var(--muted-2); font-size: 11px; font-style: normal; }
+/* 正文不用斜体：中文斜体渲染发虚；12.5px 比正文低半档，保持从属层级；
+   不加左侧引用竖条，仅靠缩进与降档配色区分层级 */
+.thinking-content {
+  max-height: 260px;
+  overflow-y: auto;
+  padding: 5px 10px 5px 12px;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* ── 工具行：⏺ 动词(目标) 主行 + ⎿ 摘要行，可展开详情 ──
+   状态只靠圆点颜色表达，不再有状态文字与 chevron；
+   圆点 / 摘要行 / 状态行规则见文件末尾的补充区块。 */
+.tool-row-group { display: grid; gap: 1px; }
+.tool-row { display: grid; }
+.tool-row-head-row {
+  display: flex;
+  align-items: center;
+  width: fit-content;
+  max-width: 100%;
+  min-height: 24px;
+  padding: 1px 7px;
+  margin-left: -7px;
+  border-radius: 6px;
+  color: var(--muted);
+}
+.tool-row-head-row:hover { color: var(--foreground); background: var(--surface-hover); }
+.tool-row-head {
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  /* gap 归零：动词与括号目标必须无缝相接，圆点与动词的间距由圆点 margin 提供 */
+  gap: 0;
+  width: fit-content;
+  max-width: 100%;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  color: inherit;
+  background: transparent;
+  font-size: 13px;
+  text-align: left;
+}
+.tool-row-head:hover { color: inherit; background: transparent; }
+/* 层级两档：动词 13px 前景色（行为主体），目标 12.5px 等宽弱色（参数） */
+.tool-row-verb { flex: none; color: var(--foreground); }
+.tool-row-target {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--muted);
+  font: 12.5px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tool-row-head-row:hover .tool-row-target { color: inherit; }
+.tool-row-target-btn {
+  min-width: 0;
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.tool-row-target-btn:hover .tool-row-target,
+.tool-row-target-btn:focus-visible .tool-row-target {
+  color: var(--foreground);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.tool-row-detail { display: grid; gap: 4px; margin: 2px 0 4px 21px; }
+.tool-row-detail pre {
+  max-height: 220px;
+  margin: 0;
+  overflow: auto;
+  padding: 7px 9px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  color: var(--muted);
+  background: var(--surface-soft);
+  font: 12px/1.55 ui-monospace, SFMono-Regular, Consolas, monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.tool-row-detail pre.is-error { border-color: color-mix(in srgb, var(--danger) 30%, var(--line)); color: var(--danger); }
+
+/* ── 计划卡：真实 teamSnapshot，无卡片底色；勾选仅 completed ── */
+.plan-card { display: grid; gap: 1px; }
+.plan-card-label {
+  min-height: 20px;
+  display: flex;
+  align-items: center;
+  color: var(--muted-2);
+  font-size: 12px;
+}
+.plan-card-row {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  min-height: 24px;
+  max-width: 100%;
+  color: var(--muted);
+  font-size: 13px;
+}
+/* 状态图标槽：14px 定宽 + 右 7px = 标题起点 21px；颜色即状态 */
+.plan-card-icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  margin: 0 7px 0 0;
+  color: var(--muted-2);
+}
+.plan-card-icon.is-completed { color: var(--success); }
+.plan-card-icon.is-failed { color: var(--danger); }
+.plan-card-icon.is-running { color: var(--muted); }
+.plan-card-row strong {
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 550;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.plan-card-row em {
+  flex: none;
+  margin-left: 8px;
+  color: var(--muted-2);
+  font-size: 12px;
+  font-style: normal;
+}
+
+/* ── 评审卡：紧凑单行，无卡片底色；无事件时不渲染 ── */
+.review-card { display: grid; gap: 1px; }
+.review-card-label {
+  min-height: 20px;
+  display: flex;
+  align-items: center;
+  color: var(--muted-2);
+  font-size: 12px;
+}
+.review-card-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 24px;
+  max-width: 100%;
+  color: var(--muted);
+  font-size: 13px;
+}
+.review-card-row strong {
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 550;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.review-card-feedback {
+  margin: 0 0 2px;
+  padding: 0 0 0 2px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+/* ── Auto 路由实际模型：live 行 / turn 底栏，仅事件字段 ── */
+.routed-model-row {
+  min-height: 22px;
+  display: flex;
+  align-items: center;
+  color: var(--muted-2);
+  font-size: 12px;
+}
+.msg-turn-meta-model {
+  flex: none;
+  color: var(--muted-2);
+  font-size: 12px;
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+
+/* Markdown 工作区路径：可点，不做成气泡链接 */
+.md-file-ref {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  color: var(--foreground);
+  background: transparent;
+  font: 12.5px/inherit ui-monospace, SFMono-Regular, Consolas, monospace;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--foreground) 28%, transparent);
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+.md-file-ref:hover,
+.md-file-ref:focus-visible {
+  color: var(--foreground);
+  text-decoration-color: var(--foreground);
+}
+.inline-code .md-file-ref { font: inherit; }
+
+/* ── 子代理块：嵌套时间线（左缩进 + 竖线） ── */
+.subagent-block { display: grid; gap: 0; }
+.subagent-head {
+  min-height: 24px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: fit-content;
+  max-width: 100%;
+  padding: 1px 8px;
+  margin-left: -8px;
+  border: 0;
+  border-radius: 7px;
+  color: var(--foreground);
+  background: transparent;
+  font-size: 13px;
+  text-align: left;
+}
+.subagent-head:hover { background: var(--surface-hover); }
+.subagent-head svg { flex: none; color: var(--muted); }
+.subagent-head strong { min-width: 0; overflow: hidden; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.subagent-head em { flex: none; color: var(--muted-2); font-size: 12px; font-style: normal; }
+/* 状态由 Bot 图标颜色承载（运行中换 Loader2 转圈）；内部代理 ID 不展示 */
+.subagent-status-icon { flex: none; color: var(--muted); }
+.subagent-status-icon.is-failed { color: var(--danger); }
+/* chevron 仅 hover / 键盘聚焦 / 展开态浮现（与 .thinking-chevron 同模式；子代理块内容重，保留展开提示） */
+.subagent-chevron { opacity: 0; transition: opacity .12s ease; }
+.subagent-head:hover .subagent-chevron,
+.subagent-head:focus-visible .subagent-chevron,
+.subagent-head[aria-expanded="true"] .subagent-chevron { opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .subagent-chevron { transition: none; }
+}
+.subagent-body {
+  display: grid;
+  gap: 6px;
+  margin-left: 5px;
+  padding: 3px 0 5px 14px;
+  border-left: 2px solid var(--line);
+}
+.subagent-message { color: var(--muted); font-size: 13px; line-height: 1.65; }
+/* 子代理错误：纯文字排版（外层 subagent-body 已有左边线），不再叠卡片底色 */
+.subagent-error {
+  padding: 0;
+  border: 0;
+  color: var(--danger);
+  background: transparent;
+  font-size: 12px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+/* ── 错误 / 中断行 ──
+   失败行是文档流内的一条紧凑单行（✗ 失败 + 错误摘要 + 重试 / 分叉同行），
+   绝不脱离消息流悬空；展开的完整错误用左边线排版，不用卡片底色。 */
+.timeline-error-row { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; }
+.timeline-error-row.is-inline { margin-top: 6px; }
+.timeline-error-head {
+  min-height: 28px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+  padding: 2px 7px;
+  margin-left: -7px;
+  border: 0;
+  border-radius: 6px;
+  color: var(--danger);
+  background: transparent;
+  font-size: 13px;
+  text-align: left;
+}
+.timeline-error-head:not(:disabled):hover { background: color-mix(in srgb, var(--danger) 7%, transparent); }
+.timeline-error-head:disabled { cursor: default; }
+.timeline-error-head svg { flex: none; }
+.timeline-error-dot { flex: none; font-size: 12px; }
+.timeline-error-label { flex: none; font-weight: 550; }
+.timeline-error-summary {
+  min-width: 0;
+  max-width: 52ch;
+  overflow: hidden;
+  color: color-mix(in srgb, var(--danger) 72%, var(--muted));
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.timeline-error-retry {
+  flex: none;
+  min-height: 24px;
+  padding: 2px 10px;
+  border: 1px solid color-mix(in srgb, var(--danger) 25%, transparent);
+  border-radius: 6px;
+  color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 6%, transparent);
+  font-size: 12px;
+}
+.timeline-error-retry:hover { background: color-mix(in srgb, var(--danger) 12%, transparent); }
+.timeline-error-detail {
+  flex-basis: 100%;
+  max-height: 200px;
+  margin: 0 0 2px;
+  overflow: auto;
+  padding: 4px 0 4px 10px;
+  border: 0;
+  border-left: 2px solid color-mix(in srgb, var(--danger) 40%, var(--line));
+  border-radius: 0;
+  color: var(--danger);
+  background: transparent;
+  font: 12px/1.55 ui-monospace, Consolas, monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.timeline-interrupted { min-height: 24px; display: flex; align-items: center; color: var(--muted-2); font-size: 12px; }
+
+/* ── 审批（内嵌紧凑形态） ── */
+.timeline-approvals { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; min-width: 0; }
+
+/* ── 回到底部胶囊 ── */
+.session-jump-latest {
+  position: absolute;
+  z-index: 12;
+  bottom: 96px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 28px;
+  padding: 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  color: var(--foreground);
+  background: var(--surface);
+  box-shadow: 0 4px 14px rgba(15, 15, 20, .12);
+  font-size: 12px;
+}
+.session-jump-latest:hover { background: var(--surface-soft); }
+
+/* ── 流式光标点 ── */
+.stream-cursor {
+  display: inline-block;
+  width: 7px;
+  height: 15px;
+  margin-left: 2px;
+  vertical-align: text-bottom;
+  border-radius: 2px;
+  background: var(--foreground);
+  animation: stream-cursor-blink 1s steps(2, start) infinite;
+}
+@keyframes stream-cursor-blink { to { visibility: hidden; } }
+@media (prefers-reduced-motion: reduce) {
+  .stream-cursor { animation: none; opacity: .6; }
+}
+
+/* ── Markdown ── */
+/* 段落间距对齐 13px 正文的紧凑节奏（覆盖 index.css 的 10px） */
+.rich-text p { margin: 0 0 8px; }
+/* 标题统一 14px 不放大（正文 13px + 1）：层级靠字重与上边距表达
+   （md 标题渲染为 h3–h6：一二级 700，三级及以下降为 650） */
+.rich-text .md-heading { margin: 12px 0 6px; font-size: 14px; font-weight: 700; line-height: 1.4; }
+.rich-text h5.md-heading,
+.rich-text h6.md-heading { font-weight: 650; }
+.rich-text .md-list { margin: 4px 0 8px; padding-left: 22px; display: grid; gap: 3px; }
+.rich-text ul.md-list { list-style: disc; }
+.rich-text ol.md-list { list-style: decimal; }
+.rich-text .md-table-wrap { max-width: 100%; overflow-x: auto; margin: 8px 0 10px; }
+.rich-text .md-table { min-width: 320px; border-collapse: collapse; font-size: 13px; }
+.rich-text .md-table th,
+.rich-text .md-table td { padding: 5px 10px; border: 1px solid var(--line); text-align: left; }
+.rich-text .md-table th { background: var(--surface-soft); font-weight: 650; }
+.rich-text .md-quote {
+  margin: 6px 0 10px;
+  padding: 2px 0 2px 12px;
+  border-left: 2px solid var(--line-strong);
+  color: var(--muted);
+}
+.rich-text .md-quote p { margin: 2px 0; }
+
+/* ── Session 停靠 Composer（共享 TaskComposer 的 session 形态） ──
+   参考稿：圆角胶囊、单行起步自动增高；+ 附件在左，模型/思考/发送合并到
+   胶囊内同一行；token 等次要信息弱化为胶囊下方状态行。 */
+.monolith-session-composer-stack { display: grid; gap: 5px; }
+.monolith-session-composer {
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  border-radius: 26px;
+  background: color-mix(in srgb, var(--surface-soft) 55%, var(--surface));
+  box-shadow: 0 1px 2px rgba(15, 15, 20, .04);
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+.monolith-session-composer:focus-within {
+  border-color: color-mix(in srgb, var(--foreground) 26%, var(--line-strong));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--foreground) 4%, transparent);
+}
+.monolith-session-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  padding: 9px 9px 9px 10px;
+}
+.monolith-session-row textarea {
+  flex: 1;
+  min-width: 0;
+  height: 38px;
+  min-height: 38px;
+  max-height: 180px;
+  padding: 7px 5px;
+  resize: none;
+  overflow-y: auto;
+  font-size: 15px;
+  line-height: 23px;
+}
+.monolith-session-composer .monolith-composer-attachments { padding: 10px 14px 0; }
+/* token 计数等上下文信息：胶囊下方的弱化状态行 */
+.monolith-session-composer-stack .composer-context {
+  justify-content: flex-end;
+  padding: 0 14px;
+  color: var(--muted-2);
+  font-size: 12px;
+}
+.monolith-code-text-action.is-on { color: var(--foreground); background: var(--surface-muted); }
+
+/* ── 上下文用量圆环（token 行右端，参考稿「◔ 4%」） ── */
+.context-usage-ring { display: inline-flex; align-items: center; gap: 4px; }
+.context-usage-ring svg { flex: none; }
+.context-usage-ring-track { stroke: var(--line-strong); }
+.context-usage-ring-fill { stroke: var(--muted); transition: stroke-dashoffset .3s ease; }
+.context-usage-ring em { font-size: 12px; font-style: normal; color: var(--muted-2); }
+.context-usage-ring.is-warning .context-usage-ring-fill { stroke: var(--warning); }
+.context-usage-ring.is-warning em { color: var(--warning); }
+.context-usage-ring.is-danger .context-usage-ring-fill { stroke: var(--danger); }
+.context-usage-ring.is-danger em { color: var(--danger); }
+
+/* Composer 内部 scope 行（Code 模式的 Local / 文件夹 chips） */
+.monolith-composer-scope-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 10px 0;
+}
+
+/* 品牌图标（后端受信 SVG 或通用模型图标回退） */
+.composer-brand-icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.composer-brand-icon svg { width: 100%; height: 100%; display: block; }
+.composer-brand-icon .model-brand-icon {
+  width: 100%;
+  height: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  color: var(--muted);
+  background: var(--surface-muted);
+  font-size: 7px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.composer-brand-icon .model-brand-icon-image { width: 100%; height: 100%; object-fit: contain; }
+
+/* 停止按钮沿用发送按钮的圆形位置与黑白配色（仅图标切换为方块） */
+.monolith-stop-button svg { width: 12px; height: 12px; }
+
+/* ════════════════════════════════════════════════════════
+   会话视图收敛（覆盖 index.css 的同名规则；本文件加载在其后）
+   目标：从顶栏到 Composer 是一整块连续画布，容器级不出现异色底；
+   仅用户消息浅底块、代码块、折叠块等内容级元素允许区分底色。
+   ════════════════════════════════════════════════════════ */
+
+/* 会话根容器与主工作区画布同色（深浅主题均取 --surface） */
+.session-view { background: var(--surface); }
+
+.chat-avatar-host {
+  position: absolute;
+  z-index: 4;
+  width: 88px;
+  height: 88px;
+  cursor: pointer;
+  transition:
+    left 900ms cubic-bezier(.2,.75,.25,1),
+    bottom 900ms cubic-bezier(.2,.75,.25,1),
+    width 900ms cubic-bezier(.2,.75,.25,1),
+    height 900ms cubic-bezier(.2,.75,.25,1),
+    filter 180ms ease;
+  filter: drop-shadow(0 8px 16px color-mix(in srgb, var(--foreground) 10%, transparent));
+}
+.chat-avatar-host.is-intro {
+  left: calc(50% - 44px);
+  bottom: 150px;
+}
+.chat-avatar-host.is-settled {
+  left: 18px;
+  bottom: 150px;
+  width: 72px;
+  height: 72px;
+}
+.chat-avatar-host.is-active {
+  filter: drop-shadow(0 8px 18px color-mix(in srgb, var(--primary) 18%, transparent));
+}
+.chat-avatar-host.is-reaction {
+  animation: chat-avatar-click-pop 420ms cubic-bezier(.2,.75,.25,1);
+}
+@keyframes chat-avatar-click-pop {
+  0% { transform: scale(1) rotate(0); }
+  35% { transform: scale(1.08) rotate(-2deg); }
+  70% { transform: scale(.96) rotate(2deg); }
+  100% { transform: scale(1) rotate(0); }
+}
+.chat-avatar-canvas,
+.chat-avatar-canvas canvas,
+.chat-avatar-canvas svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.chat-avatar-host.chat-avatar-welcome {
+  position: relative;
+  left: auto;
+  bottom: auto;
+  width: 96px;
+  height: 96px;
+  margin: 0 auto 10px;
+  transition: none;
+  flex: none;
+}
+.composer-ad-slot {
+  width: min(760px, calc(100% - 16px));
+  margin: 0 auto 8px;
+}
+.composer-ad-slot .koah-ad-wrap {
+  width: 100%;
+  min-width: 240px;
+}
+.composer-ad-slot .koah-ad-slot.is-filled {
+  width: 100%;
+  min-width: 240px;
+}
+.koah-ad-skeleton {
+  width: 100%;
+  min-height: 72px;
+  display: grid;
+  align-content: center;
+  gap: 8px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  overflow: hidden;
+}
+.koah-ad-skeleton-line {
+  width: 82%;
+  height: 8px;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    var(--surface-soft) 20%,
+    color-mix(in srgb, var(--foreground) 8%, var(--surface-soft)) 50%,
+    var(--surface-soft) 80%
+  );
+  background-size: 200% 100%;
+  animation: koah-ad-skeleton-shimmer 1.25s ease-in-out infinite;
+}
+.koah-ad-skeleton-line.is-title {
+  width: 44%;
+  height: 10px;
+}
+.koah-ad-skeleton-line.is-short {
+  width: 58%;
+}
+.koah-ad-wrap.is-filled .koah-ad-skeleton {
+  display: none;
+}
+@keyframes koah-ad-skeleton-shimmer {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .koah-ad-skeleton-line { animation: none; }
+}
+@media (max-width: 980px) {
+  .chat-avatar-host.chat-avatar-welcome {
+    width: 72px;
+    height: 72px;
+  }
+}
+@media (max-height: 620px) {
+  .chat-avatar-host.chat-avatar-welcome {
+    width: 64px;
+    height: 64px;
+  }
+}
+@media (max-width: 980px) {
+  .chat-avatar-host.is-intro { left: calc(50% - 36px); bottom: 132px; width: 72px; height: 72px; }
+  .chat-avatar-host.is-settled { left: 10px; bottom: 132px; width: 56px; height: 56px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .chat-avatar-host { transition: none; filter: none; }
+  .chat-avatar-host.is-reaction { animation: none; }
+}
+
+/* 会话头部无独立工具行（「更多」入口已移除）：画布从消息流直接开始 */
+
+/* 加载 / 错误：文档流内左对齐的纯文字状态行，不再使用灰底卡片 */
+.session-state-card {
+  min-height: 28px;
+  justify-content: flex-start;
+  gap: 6px;
+  padding: 2px 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--muted-2);
+  font-size: 13px;
+}
+.session-state-card.is-warning { border: 0; background: transparent; color: var(--danger); }
+/* 状态行里的重试按钮与失败行的重试按钮同一形态 */
+.session-state-card button {
+  margin-left: 2px;
+  min-height: 24px;
+  padding: 2px 10px;
+  border: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+  border-radius: 6px;
+  background: color-mix(in srgb, currentColor 6%, transparent);
+  font-size: 12px;
+}
+
+/* 文件变更行已并入 .tool-edit-row（写类工具与 file_change 同一紧凑编辑行视觉） */
+
+/* 空会话：不渲染 hero 文案，干净画布的视觉重心交给 Composer */
+
+/* 用户消息：全宽浅底框（描边降为 --line、底色比 surface-soft 再浅一档，降噪）；
+   助手回复保持无框。密度按参考截图微调：单行框高约 35px。 */
+.msg-row.user { justify-content: flex-start; }
+/* 回合分隔靠留白不靠线：新回合（用户消息）前多留 8px（叠加 8px gap = 16px），首条除外 */
+.session-thread > .msg-row.user:not(:first-child) { margin-top: 8px; }
+.msg-user-bubble {
+  width: 100%;
+  max-width: none;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--surface-soft) 70%, var(--surface));
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+/* 助手消息：无卡片纯排版，与内容列左缘对齐；13px/1.65 与工具行 13px 动词同档、思考行 12px 之上 */
+.msg-ai { padding: 0 2px; font-size: 13px; line-height: 1.65; }
+
+/* ── 助手消息「···」操作：hover / 键盘聚焦 / 菜单打开时浮现（参考稿右下弱色小按钮） ── */
+.msg-actions { display: flex; justify-content: flex-end; margin-top: 2px; }
+.msg-actions-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 18px;
+  border: 0;
+  border-radius: 5px;
+  color: var(--muted-2);
+  background: transparent;
+  opacity: 0;
+  transition: opacity .12s ease, color .12s ease;
+}
+.msg-row:hover .msg-actions-trigger,
+.msg-actions-trigger:focus-visible,
+.msg-actions-trigger[data-state="open"] { opacity: 1; }
+.msg-actions-trigger:hover { color: var(--foreground); background: var(--surface-hover); }
+@media (prefers-reduced-motion: reduce) {
+  .msg-actions-trigger { transition: none; }
+}
+
+/* Composer 停靠区：与画布连续，无上边框、无独立底色 */
+.composer-wrap { padding: 6px 24px 18px; border-top: 0; background: transparent; }
+
+/* ── 审批卡：单层轻卡（细边 + 12px 圆角），正文排版分层，无嵌套底色块 ── */
+.approval-card {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: 0 1px 2px rgba(15, 15, 20, .03);
+}
+.approval-head { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; min-width: 0; }
+.approval-head > svg { flex: none; color: var(--warning); }
+.approval-head strong { font-size: 13px; font-weight: 650; }
+.approval-risk {
+  flex: none;
+  padding: 1px 8px;
+  border-radius: 999px;
+  color: var(--muted);
+  background: var(--surface-soft);
+  font-size: 11px;
+  font-weight: 650;
+}
+.approval-risk.is-read_only,
+.approval-risk.is-low { color: var(--success); background: color-mix(in srgb, var(--success) 8%, transparent); }
+.approval-risk.is-medium { color: var(--warning); background: color-mix(in srgb, var(--warning) 9%, transparent); }
+.approval-risk.is-high,
+.approval-risk.is-critical { color: var(--danger); background: color-mix(in srgb, var(--danger) 8%, transparent); }
+.approval-time { display: inline-flex; align-items: center; gap: 4px; margin-left: auto; color: var(--muted-2); font-size: 12px; white-space: nowrap; }
+.approval-body { display: grid; gap: 3px; min-width: 0; }
+.approval-body > code {
+  color: var(--muted);
+  font: 12px/1.6 ui-monospace, SFMono-Regular, Consolas, monospace;
+  overflow-wrap: anywhere;
+}
+.approval-body > code.approval-tool { color: var(--foreground); }
+.approval-summary,
+.approval-path { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.55; overflow-wrap: anywhere; }
+.approval-command {
+  display: block;
+  padding: 3px 0 3px 10px;
+  border-left: 2px solid var(--line-strong);
+  color: var(--foreground);
+}
+.approval-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
+.approval-scope-field { display: inline-flex; align-items: center; gap: 6px; color: var(--muted-2); font-size: 12px; min-width: 0; max-width: 100%; }
+.approval-scope {
+  height: 28px;
+  max-width: 100%;
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  color: var(--muted);
+  background: transparent;
+  font-size: 12px;
+  outline: 0;
+}
+.approval-scope:focus-visible { border-color: var(--ring); }
+.approval-actions-buttons { display: flex; flex: none; flex-wrap: wrap; gap: 6px; margin-left: auto; min-width: 0; }
+.approval-approve,
+.approval-reject {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 29px;
+  padding: 0 13px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.approval-approve { color: #fff; background: #171719; }
+.approval-approve:hover:not(:disabled) { background: #2a2a2e; }
+.dark .approval-approve { color: #141416; background: #f2f2f3; }
+.dark .approval-approve:hover:not(:disabled) { background: #fff; }
+.approval-reject { color: var(--muted); background: transparent; }
+.approval-reject:hover:not(:disabled) { color: var(--danger); background: color-mix(in srgb, var(--danger) 7%, transparent); }
+.approval-approve:disabled,
+.approval-reject:disabled { opacity: .45; cursor: not-allowed; }
+.approval-scope:disabled { opacity: .55; }
+.approval-files { margin: 0; padding: 0; list-style: none; display: grid; gap: 2px; }
+.approval-files .approval-path {
+  font: 12px/1.55 ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+
+/* ════════════════════════════════════════════════════════
+   工具行两级结构补充（语义图标 + ⎿ 摘要行）与「正在生成」状态行
+   ════════════════════════════════════════════════════════ */
+
+/* 语义工具图标（彩色圆点已废弃）：13px + 右 8px = 动词起点 21px，
+   与 .tool-row-detail / .tool-row-brief 的缩进对齐。
+   颜色即状态：成功 muted / 失败 danger / 无记录 muted-2；运行中 Loader2 转圈。 */
+.tool-row-icon { flex: none; margin-right: 8px; color: var(--muted); }
+.tool-row.is-failed .tool-row-icon { color: var(--danger); }
+.tool-row.is-norecord .tool-row-icon { color: var(--muted-2); }
+
+/* 写类工具 / 文件变更的紧凑编辑行：铅笔 + 「已编辑」 + 文件名 + ±行数；
+   无展开详情（修改内容不进对话流），点击整行打开右栏 diff。 */
+.tool-edit-row {
+  display: flex;
+  align-items: center;
+  width: fit-content;
+  max-width: 100%;
+  min-height: 24px;
+  padding: 1px 7px;
+  margin-left: -7px;
+  border: 0;
+  border-radius: 6px;
+  color: var(--muted);
+  background: transparent;
+  font-size: 13px;
+  text-align: left;
+}
+.tool-edit-row:not(:disabled) { cursor: pointer; }
+.tool-edit-row:not(:disabled):hover { background: var(--surface-hover); }
+.tool-edit-row:disabled { cursor: default; }
+.tool-edit-label { flex: none; color: var(--foreground); }
+.tool-row.is-edit.is-failed .tool-edit-label { color: var(--danger); }
+.tool-edit-name {
+  min-width: 0;
+  overflow: hidden;
+  margin-left: 7px;
+  color: var(--muted);
+  font: 12.5px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tool-edit-row:not(:disabled):hover .tool-edit-name { color: var(--foreground); }
+/* ±行数：11px 绿/红小字（参考稿「+21 -11」形态） */
+.tool-edit-stats { display: inline-flex; flex: none; gap: 5px; margin-left: 7px; font-size: 11px; }
+.tool-edit-stats em { color: var(--success); font-style: normal; }
+.tool-edit-stats i { color: var(--danger); font-style: normal; }
+
+/* 摘要行：⎿ 前缀 + 单行结果概览（12px muted），缩进对齐动词起点；点击与主行一样展开详情 */
+.tool-row-brief {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  max-width: 100%;
+  min-width: 0;
+  margin: -4px 0 2px;
+  padding: 0 7px 0 21px;
+  border: 0;
+  color: var(--muted);
+  background: transparent;
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: left;
+}
+.tool-row-brief-mark { flex: none; color: var(--muted-2); }
+.tool-row-brief-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tool-row-brief:not(.is-static):hover .tool-row-brief-text { color: var(--foreground); }
+/* 失败摘要：柔和 danger 混色（与 timeline-error-summary 同一手法） */
+.tool-row-brief.is-error .tool-row-brief-text { color: color-mix(in srgb, var(--danger) 72%, var(--muted)); }
+/* 静态摘要（编辑行失败信息）：非按钮、无展开交互 */
+.tool-row-brief.is-static { cursor: default; }
+
+/* 「正在生成」状态行：马赛克 spinner + 「处理中 · Ns」，与思考块头部同档字号 */
+.turn-status-row {
+  min-height: 24px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.turn-status-row svg { flex: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .tool-row .animate-spin,
+  .subagent-head .animate-spin,
+  .plan-card-icon .animate-spin { animation: none; }
+}
+
+/* ════════════════════════════════════════════════════════
+   Turn 完成信息栏 / 断流重连行 / 多任务悬浮窗（精修 §6/§7/§8）
+   ════════════════════════════════════════════════════════ */
+
+/* ── Turn 完成信息栏：时间戳 + 复制 + turn 级真实 token，左对齐常驻 ──
+   元信息统一 12px（比 13px 正文低一档），不做 hover 才浮现。 */
+.msg-turn-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 10px;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.msg-turn-meta-time { flex: none; color: var(--muted-2); }
+.msg-turn-meta-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 22px;
+  padding: 1px 7px;
+  margin-left: -7px;
+  border: 0;
+  border-radius: 6px;
+  color: var(--muted);
+  background: transparent;
+  font-size: 12px;
+}
+.msg-turn-meta-action:hover { color: var(--foreground); background: var(--surface-hover); }
+.msg-turn-meta-action svg { flex: none; color: var(--muted-2); }
+.msg-turn-meta-tokens { flex: none; color: var(--muted-2); font-size: 12px; }
+/* 行尾「···」菜单沿用 .msg-actions，但在信息栏内右推且不再自带上边距 */
+.msg-turn-meta .msg-actions { margin: 0 0 0 auto; }
+
+/* ── 断流重连行：旋转图标 + 「正在重新连接 n/5」；保留已流出正文，无重试按钮 ── */
+.timeline-reconnecting {
+  min-height: 26px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.timeline-reconnecting svg { flex: none; color: var(--muted-2); }
+
+/* ── 多任务悬浮窗 TaskDock：右下角「N 个进行中 / N 排队中」+ follow-up ──
+   浮层规范对齐现有弹层（12px 圆角、--line、轻阴影）；由 App.tsx 装配。 */
+.task-dock {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+.task-dock-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  color: var(--foreground);
+  background: var(--surface);
+  box-shadow: 0 4px 14px rgba(15, 15, 20, .12);
+  font-size: 12px;
+}
+.task-dock-toggle:hover { background: var(--surface-soft); }
+.task-dock-toggle svg { flex: none; color: var(--muted); }
+.task-dock-queued-count { color: var(--muted-2); }
+.task-dock-panel {
+  display: grid;
+  gap: 10px;
+  width: 320px;
+  max-height: min(420px, 60vh);
+  overflow: auto;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: var(--shadow-popover, 0 12px 32px rgba(15, 15, 20, .14));
+}
+.task-dock-section { display: grid; gap: 2px; }
+.task-dock-section > header {
+  min-height: 22px;
+  display: flex;
+  align-items: center;
+  color: var(--muted-2);
+  font-size: 11.5px;
+  font-weight: 650;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+.task-dock-row {
+  min-height: 30px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  padding: 3px 7px;
+  border: 0;
+  border-radius: 7px;
+  color: var(--foreground);
+  background: transparent;
+  font-size: 13px;
+  text-align: left;
+}
+button.task-dock-row:hover { background: var(--surface-hover); }
+.task-dock-row > svg { flex: none; color: var(--muted); }
+.task-dock-row-title { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.task-dock-row em {
+  flex: none;
+  max-width: 90px;
+  overflow: hidden;
+  color: var(--muted-2);
+  font-size: 12px;
+  font-style: normal;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.task-dock-row-icon {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  color: var(--muted-2);
+  background: transparent;
+}
+.task-dock-row-icon:hover { color: var(--foreground); background: var(--surface-hover); }
+.task-dock-row input {
+  min-width: 0;
+  flex: 1;
+  height: 24px;
+  padding: 0 6px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: var(--foreground);
+  background: var(--surface);
+  font-size: 13px;
+  outline: 0;
+}
+.task-dock-row input:focus-visible { border-color: var(--ring); }
+.task-dock-followup {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+.task-dock-followup input {
+  min-width: 0;
+  flex: 1;
+  height: 30px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--foreground);
+  background: var(--surface);
+  font-size: 13px;
+  outline: 0;
+}
+.task-dock-followup input:focus-visible { border-color: var(--ring); }
+/* 发送按钮与审批「批准」同一黑白胶囊语言 */
+.task-dock-followup button {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 999px;
+  color: #fff;
+  background: #171719;
+}
+.task-dock-followup button:disabled { opacity: .45; }
+.task-dock-followup button:not(:disabled):hover { background: #2a2a2e; }
+.dark .task-dock-followup button { color: #141416; background: #f2f2f3; }
+.dark .task-dock-followup button:not(:disabled):hover { background: #fff; }
+
+@media (prefers-reduced-motion: reduce) {
+  .timeline-reconnecting svg,
+  .task-dock svg { animation: none; }
+}

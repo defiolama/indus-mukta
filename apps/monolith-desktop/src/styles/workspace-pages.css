@@ -1,0 +1,1139 @@
+/* Compact workspace feature pages.
+   This file is imported last so the page system has one predictable visual
+   layer while preserving every page's existing behavior and IPC actions. */
+
+.feature-page-shell-catalog,
+.feature-page-shell-operational,
+.feature-page-shell-master-detail,
+.feature-page-shell-settings {
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--surface);
+}
+
+.feature-page {
+  min-height: 100%;
+  height: 100%;
+  padding: 0 !important;
+  overflow: auto;
+  background: var(--surface);
+}
+
+.feature-page .feature-page-header {
+  width: 100%;
+  max-width: 1280px;
+  min-height: 0;
+  margin: 0 auto;
+  padding: var(--page-title-offset, 70px) 48px 0;
+  border: 0;
+  background: transparent;
+}
+
+.feature-page .feature-heading-copy {
+  display: block;
+  min-width: 0;
+}
+
+.feature-page .feature-heading-icon,
+.feature-page .feature-eyebrow {
+  display: none;
+}
+
+.feature-page .feature-heading-copy h1 {
+  margin: 0;
+  font-size: clamp(26px, 2.4vw, 32px);
+  font-weight: 650;
+  line-height: 1.15;
+  letter-spacing: -.035em;
+}
+
+.feature-page .feature-page-header .feature-heading-copy p {
+  display: block;
+  max-width: 680px;
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.feature-page .feature-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.feature-page .feature-page-content {
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 22px 48px 48px;
+  gap: 14px;
+}
+
+.feature-page .feature-button,
+.feature-page .feature-filter-button,
+.settings-modal-window button {
+  box-shadow: none !important;
+}
+
+.feature-page .feature-button {
+  min-height: 34px;
+  padding: 0 12px;
+  border-radius: 9px;
+  font-size: 13px;
+}
+
+.feature-page .feature-button.is-secondary,
+.feature-page .feature-button.is-quiet {
+  color: var(--foreground);
+  background: var(--surface-soft);
+}
+
+.feature-page .feature-button.is-quiet:hover,
+.feature-page .feature-button.is-secondary:hover {
+  background: var(--surface-hover);
+}
+
+.feature-page .feature-tabs {
+  min-height: 38px;
+  gap: 22px;
+  border-bottom-color: var(--line);
+}
+
+.feature-page .feature-tabs button {
+  min-height: 38px;
+  padding-inline: 1px;
+  font-size: 13px;
+}
+
+.feature-page .feature-subtabs {
+  margin: -2px 0 0;
+}
+
+.feature-page .feature-subtabs .feature-tabs {
+  min-height: 32px;
+  gap: 4px;
+  border: 0;
+}
+
+.feature-page .feature-subtabs .feature-tabs button {
+  min-height: 30px;
+  padding: 0 10px;
+  border-radius: 8px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.feature-page .feature-subtabs .feature-tabs button.is-active {
+  color: var(--foreground);
+  background: var(--surface-soft);
+}
+
+.feature-page .feature-subtabs .feature-tabs button.is-active::after,
+.feature-page .feature-toolbar-note,
+.feature-page .feature-result-count,
+.feature-page .integration-health,
+.feature-page .feature-status svg {
+  display: none;
+}
+
+.feature-page .feature-filterbar {
+  min-height: 36px;
+  gap: 8px;
+}
+
+.feature-page .feature-search {
+  width: min(100%, 420px);
+  max-width: 420px;
+  height: 36px;
+  padding-inline: 10px;
+  border: 0;
+  border-radius: 9px;
+  background: var(--surface-soft);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--line) 82%, transparent);
+}
+
+.feature-page .feature-search:focus-within {
+  box-shadow: inset 0 0 0 1px var(--primary), 0 0 0 2px color-mix(in srgb, var(--primary) 16%, transparent);
+}
+
+.feature-page .feature-search kbd {
+  display: none;
+}
+
+.feature-page .feature-filter-button {
+  height: 32px;
+  padding-inline: 10px;
+  border-radius: 8px;
+  color: var(--muted);
+  background: transparent;
+}
+
+.feature-page .feature-filter-button:hover {
+  color: var(--foreground);
+  background: var(--surface-soft);
+}
+
+.models-page .model-grid-local,
+.models-page .model-grid-cloud,
+.skills-page .skill-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.feature-page .resource-card {
+  min-height: 0 !important;
+  gap: 7px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: none;
+  transition: border-color .14s ease, background .14s ease;
+}
+
+.feature-page .resource-card:hover {
+  border-color: var(--line-strong);
+  background: color-mix(in srgb, var(--surface-soft) 32%, var(--surface));
+  transform: none;
+}
+
+.models-page .model-card,
+.skills-page .skill-card {
+  min-height: 0 !important;
+}
+
+.feature-page .resource-card-top {
+  min-height: 28px;
+}
+
+.model-card-heading,
+.skill-card-heading,
+.model-card-statuses {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+}
+
+.model-card-heading,
+.skill-card-heading {
+  flex: 1;
+  gap: 9px;
+}
+
+.model-card-heading .resource-card-title,
+.skill-card-heading .resource-card-title {
+  min-width: 0;
+  flex: 1;
+}
+
+.model-card-statuses {
+  flex: none;
+  gap: 5px;
+}
+
+.feature-page .model-avatar,
+.feature-page .skill-icon,
+.feature-page .integration-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+}
+
+.feature-page .resource-card-title {
+  min-height: 20px;
+  align-items: center;
+}
+
+.feature-page .resource-card-title h3 {
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.feature-page .resource-card-description {
+  min-height: 18px;
+  margin: 0;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 1;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.models-page .model-card > code,
+.models-page .model-card-footer > .compatibility,
+.models-page .configured-model-test-sample {
+  display: none;
+}
+
+.models-page .model-facts,
+.skills-page .skill-meta {
+  gap: 0;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.models-page .model-facts span,
+.skills-page .skill-meta span {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.models-page .model-facts span + span::before,
+.skills-page .skill-meta span + span::before {
+  margin: 0 6px;
+  color: var(--muted-2);
+  content: "·";
+}
+
+.models-page .model-card-footer,
+.skills-page .skill-card-footer {
+  min-height: 26px;
+  margin-top: auto;
+}
+
+.models-page .model-card-footer > div,
+.models-page .configured-model-actions {
+  margin-left: auto;
+}
+
+.models-page .feature-section-card,
+.models-page .runtime-card {
+  border-radius: 12px;
+}
+
+.skills-page .skill-audience,
+.models-page .feature-status,
+.skills-page .feature-status,
+.models-page .model-protocol-badge,
+.models-page .model-default-badge {
+  border: 0;
+  background: var(--surface-soft);
+}
+
+.integrations-page .feature-page-content {
+  display: block;
+}
+
+.integrations-page .integrations-mcp-card,
+.integrations-page .management-page-panel {
+  width: 100%;
+  min-height: 420px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.integrations-page .management-page-header {
+  display: none;
+}
+
+.integrations-page .management-page-scroll {
+  padding: 0;
+}
+
+.integrations-page .mcp-empty-state {
+  min-height: 400px;
+  align-content: center;
+  grid-auto-rows: max-content;
+  border: 0;
+}
+
+.integrations-page .mcp-empty-state > svg {
+  width: 42px;
+  height: 42px;
+  stroke-width: 1.3;
+}
+
+.integrations-page .mcp-empty-state > div {
+  align-items: center;
+  gap: 6px;
+}
+
+.integrations-page .mcp-empty-state .btn-primary,
+.integrations-page .mcp-empty-state .btn-ghost {
+  height: 34px;
+  min-height: 34px;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 12px;
+  border-radius: 9px;
+  font-size: 12px;
+  line-height: 1;
+}
+
+.integrations-page .mcp-empty-state strong {
+  margin-top: 8px;
+  font-size: 14px;
+}
+
+.integrations-page .mcp-empty-state span {
+  max-width: 420px;
+  font-size: 13px;
+}
+
+.source-control-page > .source-control-layout,
+.source-control-page > .feature-section-card {
+  width: calc(100% - 96px);
+  max-width: 1184px;
+  margin: 22px auto 48px;
+}
+
+.source-control-page .source-control-layout {
+  min-height: min(650px, calc(100vh - 190px));
+  grid-template-columns: 300px minmax(0, 1fr);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: none;
+}
+
+.source-control-page .source-file-pane {
+  border-right: 1px solid var(--line);
+  background: color-mix(in srgb, var(--surface-soft) 50%, var(--surface));
+}
+
+.source-control-page .source-branch-banner {
+  min-height: 42px;
+  padding: 0 14px;
+  background: transparent;
+}
+
+.source-control-page .source-file-pane > .feature-tabs {
+  padding-inline: 14px;
+}
+
+.source-control-page .source-file-row {
+  min-height: 44px;
+  padding: 8px 14px;
+}
+
+.source-control-page .source-summary,
+.source-control-page .source-actions,
+.source-control-page .commit-box {
+  padding-inline: 14px;
+}
+
+.source-control-page .diff-pane {
+  min-width: 0;
+  padding: 18px;
+  background: transparent;
+}
+
+.source-control-page .diff-pane-header {
+  min-height: 42px;
+  padding: 0 0 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.source-control-page .diff-pane-header h2 {
+  margin: 0;
+  font-size: 14px;
+}
+
+.source-control-page .git-diff-raw {
+  margin-top: 14px;
+  border-radius: 10px;
+}
+
+/* Settings is a centered desktop window over the page the user came from. */
+.settings-modal-backdrop {
+  position: fixed;
+  z-index: 180;
+  inset: var(--desktop-titlebar-height, 32px) 0 0;
+  display: grid;
+  place-items: center;
+  padding: 34px 44px;
+  background: rgba(8, 8, 10, .46);
+  backdrop-filter: blur(4px);
+}
+
+.settings-modal-window {
+  width: min(1180px, calc(100vw - 88px));
+  height: min(760px, calc(100vh - var(--desktop-titlebar-height, 32px) - 68px));
+  min-height: 520px;
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  border-radius: 18px;
+  background: var(--surface);
+  box-shadow: 0 28px 90px rgba(0, 0, 0, .34);
+  outline: none;
+}
+
+.settings-modal-window .feature-settings {
+  height: 100%;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 252px minmax(0, 1fr);
+  overflow: hidden;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.settings-modal-window .feature-settings-nav {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 18px 14px 14px;
+  overflow: hidden;
+  border-right: 1px solid var(--line);
+  background: color-mix(in srgb, var(--surface-soft) 68%, var(--surface));
+}
+
+.settings-modal-window .feature-settings-nav > .feature-search {
+  flex: none;
+  width: 100%;
+  max-width: none;
+  height: 40px;
+  margin-bottom: 18px;
+  padding-inline: 12px;
+  border: 0;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--surface-hover) 78%, var(--surface));
+  box-shadow: none;
+}
+
+.settings-modal-window .feature-settings-nav > .feature-search:focus-within {
+  box-shadow: inset 0 0 0 1px var(--primary);
+}
+
+.settings-nav-scroll {
+  min-height: 0;
+  flex: 1;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.settings-nav-group + .settings-nav-group {
+  margin-top: 22px;
+}
+
+.settings-nav-group-label {
+  display: block;
+  margin: 0 10px 7px;
+  color: var(--muted-2);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.settings-modal-window .settings-nav-list {
+  display: grid;
+  gap: 3px;
+}
+
+.settings-modal-window .settings-nav-list button {
+  width: 100%;
+  min-height: 39px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 10px;
+  border-radius: 9px;
+  color: var(--muted);
+  background: transparent;
+  text-align: left;
+}
+
+.settings-modal-window .settings-nav-list button:hover,
+.settings-modal-window .settings-nav-list button.is-active {
+  color: var(--foreground);
+  background: var(--surface-hover);
+}
+
+.settings-modal-window .settings-nav-list button > span {
+  min-width: 0;
+  display: block;
+}
+
+.settings-modal-window .settings-nav-list button strong {
+  display: block;
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 570;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.settings-modal-window .settings-nav-list button small {
+  display: none;
+}
+
+.settings-modal-window .settings-nav-footer {
+  flex: none;
+  margin-top: 14px;
+  padding: 10px;
+  color: var(--muted-2);
+  font-size: 11px;
+}
+
+.settings-modal-window .feature-settings-main {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+  background: var(--surface);
+}
+
+.settings-modal-window .feature-settings-main-head {
+  width: 100%;
+  min-height: 70px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 0;
+  padding: 0 22px 0 28px;
+  border-bottom: 1px solid var(--line);
+}
+
+.settings-modal-window .feature-settings-main-head .feature-eyebrow,
+.settings-modal-window .feature-settings-main-head p {
+  display: none;
+}
+
+.settings-modal-window .feature-settings-main-head h1 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 650;
+  letter-spacing: -.015em;
+}
+
+.settings-window-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.settings-modal-window .feature-icon-button {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+}
+
+.settings-content-scroll {
+  min-height: 0;
+  flex: 1;
+  overflow-y: auto;
+  padding: 26px 34px 42px;
+}
+
+/* 悬浮关闭按钮对所有分区生效（内容区已无页级大标题行） */
+.settings-modal-window .feature-settings-main { position: relative; }
+.settings-embedded-window-actions {
+  position: absolute;
+  z-index: 4;
+  top: 17px;
+  right: 18px;
+}
+.settings-content-scroll.is-feature-page {
+  overflow-y: auto;
+  padding: var(--page-title-offset, 70px) 56px 42px 28px;
+}
+.settings-content-scroll.is-feature-page > .feature-page {
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  overflow: visible;
+}
+
+.settings-modal-window .settings-form-stack,
+.settings-modal-window .feature-settings-main-head {
+  max-width: none;
+}
+
+.settings-modal-window .settings-form-stack {
+  width: min(100%, 780px);
+  gap: 0;
+}
+
+.settings-modal-window .feature-section-card {
+  padding: 0 0 22px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.settings-modal-window .feature-section-card + .feature-section-card {
+  padding-top: 22px;
+}
+
+.settings-modal-window .feature-section-card:last-child {
+  border-bottom: 0;
+}
+
+.settings-modal-window .feature-section-heading {
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.settings-modal-window .feature-section-heading h2 {
+  font-size: 13px;
+}
+
+.settings-modal-window .feature-section-heading p {
+  margin-top: 4px;
+  font-size: 12px;
+}
+
+.settings-modal-window .setting-row,
+.settings-modal-window .log-setting-row {
+  min-height: 58px;
+  padding: 10px 0;
+}
+
+.settings-modal-window .setting-row > div:first-child,
+.settings-modal-window .log-setting-row > div:nth-child(2) {
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+}
+
+.settings-modal-window .setting-row strong,
+.settings-modal-window .log-setting-row strong {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.settings-modal-window .setting-row span,
+.settings-modal-window .log-setting-row span {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.settings-modal-window select,
+.settings-modal-window input,
+.settings-modal-window textarea {
+  border: 0;
+  border-radius: 8px;
+  background: var(--surface-soft);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.settings-modal-window select {
+  min-width: 150px;
+  min-height: 34px;
+  padding-inline: 10px 28px;
+  color: var(--foreground);
+  font-size: 12px;
+}
+
+.settings-modal-window .provider-settings-form,
+.settings-modal-window .provider-settings-card {
+  border: 0;
+  border-radius: 10px;
+  background: var(--surface-soft);
+}
+
+.settings-filtered-empty {
+  min-height: 180px;
+}
+
+@media (max-width: 900px) {
+  .feature-page .feature-page-header {
+    padding: var(--page-title-offset, 70px) 24px 0;
+  }
+
+  .feature-page .feature-page-content {
+    padding: 18px 24px 36px;
+  }
+
+  .models-page .model-grid-local,
+  .models-page .model-grid-cloud,
+  .skills-page .skill-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .source-control-page > .source-control-layout,
+  .source-control-page > .feature-section-card {
+    width: calc(100% - 48px);
+  }
+
+  .source-control-page .source-control-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .source-control-page .source-file-pane {
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .settings-modal-backdrop {
+    padding: 20px;
+  }
+
+  .settings-modal-window {
+    width: calc(100vw - 40px);
+    height: calc(100vh - var(--desktop-titlebar-height, 32px) - 40px);
+  }
+
+  .settings-modal-window .feature-settings {
+    grid-template-columns: 210px minmax(0, 1fr);
+  }
+
+  .settings-content-scroll {
+    padding-inline: 24px;
+  }
+}
+
+@media (max-width: 680px) {
+  .feature-page .feature-page-header {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .feature-page .feature-page-header .feature-heading-copy p {
+    display: none;
+  }
+
+  .feature-page .feature-filterbar {
+    flex-wrap: wrap;
+  }
+
+  .feature-page .feature-search {
+    max-width: none;
+    flex-basis: 100%;
+  }
+
+  .settings-modal-backdrop {
+    padding: 10px;
+  }
+
+  .settings-modal-window {
+    width: calc(100vw - 20px);
+    height: calc(100vh - var(--desktop-titlebar-height, 32px) - 20px);
+    min-height: 0;
+    border-radius: 14px;
+  }
+
+  .settings-modal-window .feature-settings {
+    grid-template-columns: 176px minmax(0, 1fr);
+  }
+
+  .settings-modal-window .feature-settings-nav {
+    padding-inline: 10px;
+  }
+
+  .settings-modal-window .settings-nav-list button {
+    padding-inline: 8px;
+  }
+
+  .settings-content-scroll {
+    padding: var(--page-title-offset, 70px) 18px 30px;
+  }
+}
+
+/* ════════════════════════════════════════════════════════
+   参考图对齐层（功能页 + 设置大模态）
+   页头：大号标题 + 单行弱色说明；右上弱样式排序/筛选 + 高对比主操作。
+   搜索：全宽圆角，左放大镜，聚焦 var(--ring) 描边。
+   空状态：居中线稿图标 + 一句弱色文字 + 胶囊操作。
+   标题沿用项目原有 Satoshi 无衬线体系（仅调整密度，不引入衬线）；
+   局部变量按作用域定义，不进入全局 token（index.css 不改动）。
+   ════════════════════════════════════════════════════════ */
+.feature-page,
+.settings-modal-window,
+.sidebar-library-page {
+  /* 页标题距内容区顶边的统一偏移（与设置「通用」对齐到原「语言」行） */
+  --page-title-offset: 70px;
+  /* 项目原有正文字体栈（index.css body 同源），标题不使用衬线 */
+  --font-display-sans: "Satoshi", "PingFang SC", "Microsoft YaHei", "Helvetica Neue", sans-serif;
+}
+
+/* ── 页头：大号无衬线标题 + 仅一行说明；操作列与标题行垂直居中 ── */
+.feature-page .feature-page-header {
+  align-items: flex-start;
+}
+.feature-page .feature-heading-copy h1 {
+  font-family: var(--font-display-sans);
+  font-size: clamp(28px, 2.6vw, 32px);
+  font-weight: 600;
+  line-height: 1.18;
+  letter-spacing: -.014em;
+}
+.feature-page .feature-page-header .feature-heading-copy p {
+  max-width: 720px;
+  margin: 6px 0 0;
+  overflow: hidden;
+  font-size: 13px;
+  line-height: 1.5;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.feature-page .feature-header-actions {
+  min-height: 36px;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ── 页头按钮：主操作高对比实底；次操作弱底胶囊（可带 chevron） ── */
+.feature-page .feature-button.is-primary {
+  min-height: 34px;
+  padding-inline: 13px;
+  border-radius: 9px;
+  font-weight: 620;
+}
+.feature-page .feature-page-header .feature-button.is-quiet,
+.feature-page .feature-page-header .feature-button.is-secondary {
+  min-height: 34px;
+  padding-inline: 11px;
+  border-radius: 9px;
+  color: var(--muted);
+  background: var(--surface-soft);
+}
+.feature-page .feature-page-header .feature-button.is-quiet:hover,
+.feature-page .feature-page-header .feature-button.is-secondary:hover {
+  color: var(--foreground);
+  background: var(--surface-hover);
+}
+
+/* ── 全宽圆角搜索 ── */
+.feature-page .feature-filterbar { width: 100%; }
+.feature-page .feature-search {
+  width: 100%;
+  max-width: none;
+  height: 40px;
+  padding-inline: 13px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+.feature-page .feature-search input { font-size: 13px; }
+.feature-page .feature-search:focus-within {
+  box-shadow: inset 0 0 0 1px var(--ring), 0 0 0 3px color-mix(in srgb, var(--ring) 15%, transparent);
+}
+
+/* ── 空状态：线稿图标（lucide 放大 + 细描边）+ 一句弱色文字 + 胶囊操作 ── */
+.feature-page .feature-empty {
+  min-height: 320px;
+  gap: 7px;
+}
+.feature-page .feature-empty-icon {
+  width: auto;
+  height: auto;
+  margin-bottom: 12px;
+  border-radius: 0;
+  color: var(--muted);
+  background: transparent;
+}
+.feature-page .feature-empty-icon svg,
+.feature-page .feature-empty > svg {
+  width: 46px;
+  height: 46px;
+  stroke-width: 1.25;
+  color: var(--muted);
+}
+.feature-page .feature-empty > svg { margin-bottom: 12px; }
+.feature-page .feature-empty h3 {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 550;
+}
+.feature-page .feature-empty p {
+  max-width: 380px;
+  color: var(--muted-2);
+  font-size: 13px;
+}
+.feature-page .feature-empty-actions { margin-top: 10px; gap: 8px; }
+.feature-page .feature-empty-actions .feature-button {
+  min-height: 32px;
+  padding-inline: 12px;
+  border-radius: 9px;
+}
+.feature-page .feature-empty-actions .feature-button.is-secondary {
+  color: var(--foreground);
+  background: var(--surface-soft);
+}
+.feature-page .feature-empty .feature-button:not(.is-primary) {
+  color: var(--foreground);
+  background: var(--surface-soft);
+}
+.feature-page .feature-empty .feature-button:not(.is-primary):hover { background: var(--surface-hover); }
+
+/* 面板内小型空状态与源代码管理空列表沿用同一线稿语言 */
+.feature-page .source-empty-list { gap: 6px; color: var(--muted); }
+.feature-page .source-empty-list > svg {
+  width: 30px;
+  height: 30px;
+  margin-bottom: 4px;
+  stroke-width: 1.4;
+  color: var(--muted-2);
+}
+.feature-page .source-empty-list strong { color: var(--muted); font-size: 13px; font-weight: 550; }
+.feature-page .source-empty-list span { color: var(--muted-2); font-size: 12px; }
+.integrations-page .mcp-empty-state strong { margin-top: 6px; color: var(--muted); font-size: 13px; font-weight: 550; }
+.integrations-page .mcp-empty-state span { color: var(--muted-2); }
+
+/* MCP 工具条：隐藏重复标题但保留“添加服务器”的常驻入口 */
+.integrations-page .management-page-header {
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  margin-bottom: 2px;
+  padding: 0;
+  border: 0;
+}
+.integrations-page .management-page-header > div { display: none; }
+
+/* 云模型配置面板：页面/模态已有唯一主标题，隐藏面板内重复标题，工具行右对齐 */
+.models-page .model-config-panel-head > div:first-child,
+.settings-modal-window .model-config-panel-head > div:first-child { display: none; }
+.models-page .model-config-panel-head,
+.settings-modal-window .model-config-panel-head { min-height: 0; justify-content: flex-end; margin-bottom: 10px; }
+.models-page .model-config-empty,
+.settings-modal-window .model-config-empty {
+  min-height: 300px;
+  flex-direction: column;
+  justify-content: center;
+  gap: 7px;
+  border: 0;
+  background: transparent;
+}
+.models-page .model-config-empty > svg,
+.settings-modal-window .model-config-empty > svg {
+  width: 44px;
+  height: 44px;
+  margin-bottom: 10px;
+  color: var(--muted);
+}
+.models-page .model-config-empty strong,
+.settings-modal-window .model-config-empty strong { color: var(--muted); font-size: 13px; font-weight: 550; }
+.models-page .model-config-empty button,
+.settings-modal-window .model-config-empty button { margin-top: 10px; min-height: 32px; border-radius: 9px; }
+
+/* Projects/Artifacts 页标题与功能页页头同规格、同顶部偏移。 */
+.sidebar-library-page .sidebar-library-inner {
+  padding-top: var(--page-title-offset, 70px);
+}
+.sidebar-library-page .sidebar-library-header {
+  min-height: 0;
+}
+.sidebar-library-page .sidebar-library-header h1 {
+  font-family: var(--font-display-sans);
+  font-size: clamp(28px, 2.6vw, 32px);
+  font-weight: 600;
+  line-height: 1.18;
+  letter-spacing: -.014em;
+}
+
+/* ════════════════════════════════════════════════════════
+   设置大模态：左列导航（搜索 + 分组 + 图标行）+ 右单滚动内容
+   密度对齐参考图；hover/激活混合比例与侧栏基调一致（5%/8%，深色 6%/10%）
+   ════════════════════════════════════════════════════════ */
+.settings-modal-window {
+  border-radius: 16px;
+}
+.settings-modal-window .feature-settings-nav {
+  padding: 16px 12px 12px;
+  background: color-mix(in srgb, var(--background) 62%, var(--surface));
+}
+.settings-modal-window .feature-settings-nav > .feature-search {
+  height: 38px;
+  margin-bottom: 16px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--surface-hover) 55%, var(--surface));
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.settings-modal-window .feature-settings-nav > .feature-search:focus-within {
+  box-shadow: inset 0 0 0 1px var(--ring), 0 0 0 3px color-mix(in srgb, var(--ring) 14%, transparent);
+}
+.settings-nav-group + .settings-nav-group { margin-top: 20px; }
+.settings-nav-group-label { margin: 0 10px 6px; font-size: 12px; }
+.settings-modal-window .settings-nav-list { gap: 2px; }
+.settings-modal-window .settings-nav-list button {
+  min-height: 34px;
+  gap: 10px;
+  border-radius: 8px;
+}
+.settings-modal-window .settings-nav-list button:hover {
+  color: var(--foreground);
+  background: color-mix(in srgb, var(--foreground) 5%, transparent);
+}
+.settings-modal-window .settings-nav-list button.is-active {
+  color: var(--foreground);
+  background: color-mix(in srgb, var(--foreground) 8%, transparent);
+}
+.dark .settings-modal-window .settings-nav-list button:hover { background: color-mix(in srgb, var(--foreground) 6%, transparent); }
+.dark .settings-modal-window .settings-nav-list button.is-active { background: color-mix(in srgb, var(--foreground) 10%, transparent); }
+.settings-modal-window .settings-nav-list button strong { font-size: 13px; font-weight: 550; }
+.settings-modal-window button:focus-visible { outline: 2px solid var(--ring); outline-offset: -2px; }
+
+/* 右列标题行：无衬线模态标题，无分隔线，与内容同列对齐 */
+.settings-modal-window .feature-settings-main-head {
+  min-height: 56px;
+  padding: 6px 18px 0 28px;
+  border-bottom: 0;
+}
+.settings-modal-window .feature-settings-main-head h1 {
+  font-family: var(--font-display-sans);
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.settings-content-scroll { padding: var(--page-title-offset, 70px) 56px 42px 28px; }
+.settings-modal-window .settings-form-stack { width: min(100%, 720px); }
+
+/* 行式设置：无行分隔线，靠留白分组；分组标题略大 */
+.settings-modal-window .feature-section-card {
+  padding: 0 0 30px;
+  border-bottom: 0;
+}
+.settings-modal-window .feature-section-card + .feature-section-card { padding-top: 8px; }
+.settings-modal-window .feature-section-heading { margin-bottom: 6px; }
+.settings-modal-window .feature-section-heading h2 { font-size: 14px; font-weight: 650; }
+.settings-modal-window .setting-row,
+.settings-modal-window .log-setting-row {
+  min-height: 60px;
+  padding: 12px 0;
+  border-bottom: 0;
+}
+.settings-modal-window .setting-row strong,
+.settings-modal-window .log-setting-row strong { font-size: 13px; }
+.settings-modal-window .setting-row span,
+.settings-modal-window .log-setting-row span { font-size: 12px; }
+
+/* 设置分区空状态：居中一句弱色文字（仅分区内容为空态时） */
+.settings-modal-window .feature-section-card > .settings-inline-empty {
+  min-height: 170px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  text-align: center;
+}
+.settings-filtered-empty { color: var(--muted); }
+.settings-filtered-empty > svg { width: 30px; height: 30px; stroke-width: 1.4; color: var(--muted-2); }
+
+.settings-modal-window .feature-page .feature-empty { min-height: 0; }
+
+@media (max-width: 900px) {
+  .settings-content-scroll { padding: var(--page-title-offset, 70px) 22px 34px; }
+  .sidebar-library-page .sidebar-library-inner { padding-top: var(--page-title-offset, 70px); }
+}
+@media (max-width: 680px) {
+  .settings-content-scroll { padding: var(--page-title-offset, 70px) 16px 28px; }
+  .feature-page .feature-header-actions { min-height: 0; }
+}

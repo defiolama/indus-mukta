@@ -1,0 +1,466 @@
+/* ════════════════════════════════════════════════════════════════
+   模型配置页 — 视觉对照 cursor-byok（ModelConfig / ModelEditor / TestCard）
+   仅使用 Monolith 主题变量（明暗双主题可用），byok 绿色强调 → --primary，
+   测试状态用语义色（--success / --danger / --brand / --warning）+ color-mix。
+   ════════════════════════════════════════════════════════════════ */
+
+.model-config-panel {
+  width: 100%;
+  min-width: 0;
+  color: var(--foreground);
+}
+
+.model-config-panel-head {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 16px;
+}
+
+.model-config-panel-head h2 { margin: 0; font-size: 18px; font-weight: 660; letter-spacing: -.025em; }
+.model-config-panel-head p { margin: 3px 0 0; color: var(--muted); font-size: 13px; }
+.model-config-head-actions { display: flex; align-items: center; gap: 8px; }
+
+/* 通用填充按钮（byok Button default/primary）：头部操作 / 对话框底栏 / 空态 */
+.model-config-head-actions button,
+.model-config-dialog-footer button,
+.model-config-empty button {
+  min-height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  color: var(--foreground);
+  background: var(--surface-soft);
+  font-size: 13px;
+  font-weight: 620;
+  transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+}
+.model-config-head-actions button:hover:not(:disabled),
+.model-config-dialog-footer button:hover:not(:disabled),
+.model-config-empty button:hover:not(:disabled) { border-color: var(--line-strong); background: var(--surface-hover); }
+.model-config-head-actions button:disabled,
+.model-config-dialog-footer button:disabled { opacity: .55; }
+.model-config-head-actions button.is-primary,
+.model-config-dialog-footer button.is-primary { border-color: transparent; color: var(--primary-foreground); background: var(--primary); }
+.model-config-head-actions button.is-primary:hover:not(:disabled),
+.model-config-dialog-footer button.is-primary:hover:not(:disabled) { border-color: transparent; background: var(--primary-hover); }
+
+/* 筛选 / 协议标签（byok：描边药丸，激活 = primary 边框 + 浅底） */
+.model-config-filters { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.model-config-protocols { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.model-config-filters button,
+.model-config-protocols button {
+  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--muted);
+  background: var(--surface-soft);
+  font-size: 13px;
+  font-weight: 600;
+  transition: color .15s ease, border-color .15s ease, background-color .15s ease;
+}
+.model-config-filters button:hover:not(:disabled),
+.model-config-protocols button:hover:not(:disabled) { color: var(--foreground); border-color: var(--line-strong); }
+.model-config-filters button[aria-selected="true"],
+.model-config-protocols button[aria-selected="true"] {
+  color: var(--foreground);
+  border-color: color-mix(in srgb, var(--primary) 65%, var(--line));
+  background: color-mix(in srgb, var(--primary) 10%, var(--surface-soft));
+}
+.model-config-protocols button:disabled { opacity: .5; }
+
+.model-config-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 12px;
+}
+
+/* 卡片（byok Card）：头部 → 测试子面板 → 底部操作行，操作行固定贴底 */
+.model-config-card {
+  min-width: 0;
+  min-height: 186px;
+  display: flex;
+  flex-direction: column;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface-soft);
+  transition: border-color .15s ease;
+}
+.model-config-card:hover { border-color: var(--line-strong); }
+.model-config-card-head { min-width: 0; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.model-config-title { min-width: 0; }
+/* 标题行：品牌 SVG + 模型名；省略号由内层文本承担，图标不参与收缩 */
+.model-config-title h3 { min-width: 0; display: flex; align-items: center; gap: 7px; margin: 0; font-size: 15px; font-weight: 650; letter-spacing: -.01em; }
+.model-config-title-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.model-config-title code { display: block; overflow: hidden; margin-top: 4px; color: var(--muted); font: 12.5px/1.4 ui-monospace, "Cascadia Code", Consolas, monospace; text-overflow: ellipsis; white-space: nowrap; }
+
+/* provider 徽章（byok：圆角 999 描边药丸 + 图标 + 名称） */
+.model-config-provider {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex: none;
+  padding: 4px 9px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  color: var(--muted);
+  background: transparent;
+  font-size: 12px;
+  font-weight: 560;
+  line-height: 1.2;
+}
+
+/* 测试子面板（byok TestCard）：内嵌盒子 = 大写标签 + 单行结果，尺寸恒定
+   idle 灰 / running 青（--brand）/ success 绿 / failed 红 / stale 黄（预留） */
+.model-config-test-state {
+  min-height: 62px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+  gap: 4px;
+  margin-top: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  transition: border-color .15s ease, background-color .15s ease;
+}
+.model-config-test-state span {
+  color: color-mix(in srgb, var(--foreground) 62%, var(--muted));
+  font-size: 12px;
+  font-weight: 620;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+/* 单行结果「可用 · 8.1 t/s · 2730 ms」/ 红字错误摘要：溢出省略，完整文本放 title */
+.model-config-test-state strong {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 620;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.model-config-test-state strong svg { display: inline-block; margin-right: 6px; vertical-align: -2px; }
+.model-config-test-state.is-testing {
+  border-color: color-mix(in srgb, var(--brand) 38%, var(--line));
+  background: color-mix(in srgb, var(--brand) 9%, var(--surface));
+}
+.model-config-test-state.is-testing strong { color: color-mix(in srgb, var(--brand) 62%, var(--foreground)); }
+.model-config-test-state.is-success {
+  border-color: color-mix(in srgb, var(--success) 36%, var(--line));
+  background: color-mix(in srgb, var(--success) 8%, var(--surface));
+}
+.model-config-test-state.is-success strong { color: var(--success); }
+.model-config-test-state.is-failed {
+  border-color: color-mix(in srgb, var(--danger) 36%, var(--line));
+  background: color-mix(in srgb, var(--danger) 7%, var(--surface));
+}
+.model-config-test-state.is-failed strong { color: var(--danger); }
+.model-config-test-state.is-stale {
+  border-color: color-mix(in srgb, var(--warning) 40%, var(--line));
+  background: color-mix(in srgb, var(--warning) 8%, var(--surface));
+}
+.model-config-test-state.is-stale strong { color: var(--warning); }
+
+/* 卡片操作行（byok：右对齐；测试/编辑/复制 = 填充小按钮；删除 = 危险文字钮） */
+.model-config-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+  margin-top: auto;
+  padding-top: 12px;
+}
+.model-config-card-actions button {
+  min-width: 0;
+  min-height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: var(--foreground);
+  background: var(--surface);
+  font-size: 13px;
+  font-weight: 600;
+  transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+}
+.model-config-card-actions button:hover:not(:disabled) { border-color: var(--line-strong); background: var(--surface-hover); }
+.model-config-card-actions button:disabled { opacity: .55; }
+.model-config-card-actions button.is-danger { border-color: transparent; color: var(--muted); background: transparent; }
+.model-config-card-actions button.is-danger:hover:not(:disabled) { border-color: transparent; color: var(--danger); background: color-mix(in srgb, var(--danger) 9%, transparent); }
+.model-config-card-actions button span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.model-config-loading,
+.model-config-empty,
+.model-config-error,
+.model-config-success { display: flex; align-items: center; gap: 9px; color: var(--muted); font-size: 13px; }
+.model-config-loading { min-height: 140px; justify-content: center; }
+.model-config-empty { min-height: 190px; justify-content: center; border: 1px dashed var(--line-strong); border-radius: 10px; background: color-mix(in srgb, var(--surface-soft) 60%, transparent); }
+.model-config-empty strong { color: var(--foreground); }
+.model-config-error,
+.model-config-success { margin: 10px 0; padding: 10px 12px; border-radius: 8px; }
+.model-config-error {
+  color: var(--danger);
+  border: 1px solid color-mix(in srgb, var(--danger) 28%, var(--line));
+  background: color-mix(in srgb, var(--danger) 7%, var(--surface-soft));
+}
+.model-config-success {
+  color: var(--success);
+  border: 1px solid color-mix(in srgb, var(--success) 28%, var(--line));
+  background: color-mix(in srgb, var(--success) 7%, var(--surface-soft));
+}
+
+/* 编辑器对话框（byok ContentModal xl + ModelEditor 排布） */
+.model-config-dialog-backdrop {
+  position: fixed;
+  z-index: 190;
+  inset: var(--desktop-titlebar-height, 32px) 0 0;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(0, 0, 0, .55);
+  backdrop-filter: blur(4px);
+}
+.model-config-dialog {
+  width: min(880px, 100%);
+  max-height: min(780px, calc(100vh - var(--desktop-titlebar-height, 32px) - 48px));
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, .35);
+}
+.model-config-dialog-head { min-height: 52px; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 0 18px; border-bottom: 1px solid var(--line); }
+.model-config-dialog-head h2 { margin: 0; font-size: 16px; font-weight: 650; }
+.model-config-icon-button { width: 32px; height: 32px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 7px; color: var(--muted); background: transparent; transition: background-color .15s ease, color .15s ease; }
+.model-config-icon-button:hover { color: var(--foreground); background: var(--surface-hover); }
+.model-config-dialog-body { min-height: 0; overflow-y: auto; padding: 18px; scrollbar-width: thin; }
+
+/* 两列表单：标签在上、输入在下（byok ModelEditor grid-cols-2 gap-3）
+   弹窗字号体系（层级差 ≥1px）：对话框标题 16 > 输入/下拉/分组行 13
+   > 标签/提示语 12 > 徽标/元信息 11 */
+.model-config-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 16px; }
+.model-config-form-grid label { min-width: 0; display: grid; gap: 6px; align-content: start; }
+.model-config-form-grid label > span { color: var(--muted); font-size: 12px; font-weight: 600; }
+.model-config-form-grid input,
+.model-config-form-grid [data-slot="select-trigger"],
+.model-config-form-grid textarea,
+.model-config-json-section textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: 38px;
+  padding: 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 7px;
+  outline: 0;
+  color: var(--foreground);
+  background: var(--surface-soft);
+  font-family: inherit;
+  font-size: 13px;
+  transition: border-color .15s ease, background-color .15s ease;
+}
+.model-config-form-grid textarea { min-height: 84px; padding: 9px 12px; line-height: 1.5; resize: vertical; }
+.model-config-form-grid input:focus,
+.model-config-form-grid [data-slot="select-trigger"]:focus,
+.model-config-form-grid textarea:focus,
+.model-config-json-section textarea:focus { border-color: var(--primary); background: var(--surface); }
+.model-config-span-two { grid-column: 1 / -1; }
+.model-config-secret { position: relative; }
+.model-config-secret input { padding-right: 42px; }
+.model-config-secret button { position: absolute; top: 4px; right: 4px; width: 30px; height: 30px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 6px; color: var(--muted); background: transparent; }
+.model-config-secret button:hover:not(:disabled) { color: var(--foreground); background: var(--surface-hover); }
+/* 回显存量密钥（后端解密）进行中：短暂禁用防重复触发 */
+.model-config-secret button:disabled { opacity: .55; }
+.model-config-key-hint { margin-top: 3px; color: var(--muted-2); font-size: 12px; line-height: 1.45; }
+
+/* JSON 折叠区（byok：描边盒 + 标题行开关 + 等宽 textarea） */
+.model-config-json-section { margin-top: 14px; overflow: hidden; border: 1px solid var(--line); border-radius: 9px; background: var(--surface-soft); }
+.model-config-json-toggle { width: 100%; min-height: 46px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 14px; border: 0; color: var(--foreground); background: transparent; font-size: 13px; font-weight: 600; }
+.model-config-json-toggle > span { display: inline-flex; align-items: center; gap: 8px; }
+.model-config-json-toggle em { color: var(--muted); font-size: 11px; font-style: normal; font-weight: 500; }
+.model-config-json-section textarea { min-height: 120px; resize: vertical; margin: 0 12px 12px; width: calc(100% - 24px); padding: 10px 12px; background: var(--surface); font: 13px/1.55 ui-monospace, "Cascadia Code", Consolas, monospace; }
+
+.model-config-dialog-footer { min-height: 60px; display: flex; align-items: center; justify-content: flex-end; gap: 8px; padding: 0 18px; border-top: 1px solid var(--line); background: var(--surface); }
+.model-config-panel.is-compact .model-config-panel-head h2 { font-size: 16px; }
+.model-config-panel.is-compact .model-config-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+@media (max-width: 980px) {
+  .model-config-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .model-config-panel.is-compact .model-config-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 680px) {
+  .model-config-panel-head { align-items: flex-start; flex-direction: column; }
+  .model-config-head-actions { width: 100%; }
+  .model-config-head-actions button { flex: 1; }
+  .model-config-grid,
+  .model-config-panel.is-compact .model-config-grid,
+  .model-config-form-grid { grid-template-columns: 1fr; }
+  .model-config-span-two { grid-column: auto; }
+  .model-config-dialog-backdrop { padding: 10px; }
+  .model-config-dialog { max-height: calc(100vh - var(--desktop-titlebar-height, 32px) - 20px); }
+  .model-config-card-actions button span { display: none; }
+}
+
+/* 品牌图标容器：标题行 / 徽章 / Model Headers 等处复用 */
+.model-config-brand-icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.model-config-brand-icon svg { width: 100%; height: 100%; display: block; }
+.model-config-brand-icon .model-brand-icon {
+  width: 100%;
+  height: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 3px;
+  color: var(--muted);
+  background: var(--surface-muted);
+  font-size: 8px;
+  font-weight: 700;
+}
+.model-config-brand-icon .model-brand-icon-image { width: 100%; height: 100%; object-fit: contain; }
+
+/* 远程模型拉取（编辑器内「获取模型」及底部批量添加区） */
+.model-config-remote { display: grid; gap: 10px; margin-top: 6px; }
+.model-config-remote-head { display: flex; align-items: center; gap: 10px; }
+.model-config-remote-head button {
+  min-height: 38px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  color: var(--foreground);
+  background: var(--surface-soft);
+  font-size: 13px;
+  font-weight: 620;
+  white-space: nowrap;
+  transition: background-color .15s ease, border-color .15s ease;
+}
+.model-config-remote-head button:hover:not(:disabled) { border-color: var(--line-strong); background: var(--surface-hover); }
+.model-config-remote-head button:disabled { opacity: .55; }
+.model-config-remote-head code { min-width: 0; overflow: hidden; color: var(--muted-2); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+.model-config-remote-empty { margin: 0; color: var(--muted); font-size: 12px; }
+.model-config-remote-list {
+  max-height: 220px;
+  display: grid;
+  gap: 2px;
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 5px;
+}
+.model-config-remote-row {
+  min-height: 32px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: 6px;
+  color: var(--foreground);
+  background: transparent;
+  font-size: 13px;
+  cursor: pointer;
+}
+.model-config-remote-row:hover { background: var(--surface-soft); }
+.model-config-remote-row.is-existing { opacity: .55; cursor: default; }
+.model-config-remote-row input { flex: none; margin: 0; accent-color: var(--primary); }
+.model-config-remote-row code { min-width: 0; flex: 1; overflow: hidden; color: var(--foreground); text-overflow: ellipsis; white-space: nowrap; }
+.model-config-remote-row span { flex: none; color: var(--muted-2); font-size: 11px; }
+.model-config-remote-row em { flex: none; color: var(--muted); font-size: 11px; font-style: normal; }
+.model-config-remote-actions { display: flex; justify-content: flex-end; gap: 8px; }
+.model-config-remote-actions button {
+  min-height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  color: var(--foreground);
+  background: var(--surface-soft);
+  font-size: 13px;
+  font-weight: 620;
+  transition: background-color .15s ease, border-color .15s ease;
+}
+.model-config-remote-actions button:hover:not(:disabled) { border-color: var(--line-strong); background: var(--surface-hover); }
+.model-config-remote-actions button.is-primary { border-color: transparent; color: var(--primary-foreground); background: var(--primary); }
+.model-config-remote-actions button.is-primary:hover:not(:disabled) { background: var(--primary-hover); }
+.model-config-remote-actions button:disabled { opacity: .5; }
+
+.model-config-json-hint { margin: 0 14px 10px; color: var(--muted-2); font-size: 12px; }
+
+/* 健康点：仅在 getModelHealth / 实测有证据时上色，未知保持中性灰 */
+.model-config-health {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 620;
+}
+.model-config-health-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--muted-2);
+}
+.model-config-health.is-healthy { color: var(--success); }
+.model-config-health.is-healthy .model-config-health-dot { background: var(--success); }
+.model-config-health.is-degraded { color: var(--warning); }
+.model-config-health.is-degraded .model-config-health-dot { background: var(--warning); }
+.model-config-health.is-open { color: var(--danger); }
+.model-config-health.is-open .model-config-health-dot { background: var(--danger); }
+.model-config-health.is-unknown { color: var(--muted); }
+.model-config-health.is-unknown .model-config-health-dot { background: var(--muted-2); }
+
+.model-config-card-badges {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  flex: none;
+}
+.model-config-default-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border: 1px solid color-mix(in srgb, var(--primary) 45%, var(--line));
+  border-radius: 999px;
+  color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 10%, transparent);
+  font-size: 11.5px;
+  font-weight: 620;
+  line-height: 1.2;
+}
+.model-config-default-hint {
+  margin: 8px 0 0;
+  color: var(--danger);
+  font-size: 12px;
+  line-height: 1.4;
+}

@@ -1,0 +1,1096 @@
+/* 参考稿：欢迎页为干净画布，不再叠加背景点阵。 */
+.monolith-welcome-page {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex: 1;
+  overflow: auto;
+  color: var(--foreground);
+  background: var(--surface);
+}
+
+.monolith-welcome-center {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* 底部留白大于顶部：整组内容呈“居中偏上”，与参考稿构图一致。 */
+.monolith-welcome-page.is-chat-mode .monolith-welcome-center {
+  justify-content: center;
+  padding: 40px 40px clamp(70px, 16vh, 160px);
+}
+
+.monolith-welcome-page.is-code-mode .monolith-welcome-center {
+  padding: 34px clamp(26px, 4.5vw, 64px) 14px;
+  overflow: hidden;
+}
+
+/* Chat 与 Code 始终共用同一标题槽，模式切换不会改变纸飞机和提示词高度。 */
+.monolith-welcome-heading-slot {
+  width: min(100%, 760px);
+  min-height: 58px;
+  display: flex;
+  flex: none;
+  align-items: center;
+}
+
+.monolith-welcome-heading {
+  min-width: 0;
+  min-height: 58px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 0;
+}
+
+.monolith-welcome-page.is-chat-mode .monolith-welcome-heading,
+.monolith-welcome-page.is-code-mode .monolith-welcome-heading { margin-bottom: 0; }
+
+/* 参考稿：Chat 欢迎页纸飞机图标与标题整行居中（Code 保持槽位默认的左对齐构图）。 */
+.is-chat-mode .monolith-welcome-heading-slot,
+.is-chat-mode .monolith-welcome-heading { justify-content: center; }
+
+.monolith-welcome-heading img {
+  width: 36px;
+  height: 33px;
+  flex: none;
+  object-fit: contain;
+}
+
+.monolith-welcome-heading h1 {
+  min-width: 0;
+  margin: 0;
+  color: var(--foreground);
+  /* 项目统一 Satoshi 无衬线体系（不模仿参考产品字体，仅保留密度调整） */
+  font-family: "Satoshi", "PingFang SC", "Microsoft YaHei", "Helvetica Neue", sans-serif;
+  font-size: clamp(30px, 2.6vw, 34px);
+  font-weight: 600;
+  line-height: 1.18;
+  letter-spacing: -.014em;
+  white-space: nowrap;
+}
+
+.monolith-task-composer {
+  min-width: 0;
+  border: 0;
+  background: var(--surface);
+  box-shadow: none;
+}
+
+.monolith-task-composer textarea {
+  display: block;
+  min-width: 0;
+  width: 100%;
+  border: 0;
+  outline: 0;
+  color: var(--foreground);
+  background: transparent;
+  font: inherit;
+}
+
+.monolith-task-composer textarea::placeholder { color: var(--muted-2); }
+
+.monolith-icon-button,
+.monolith-send-button {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  box-shadow: none;
+  line-height: 0;
+}
+
+.monolith-icon-button svg,
+.monolith-send-button svg { display: block; }
+
+.monolith-icon-button {
+  width: 34px;
+  height: 34px;
+  color: var(--foreground);
+  background: transparent;
+}
+
+.monolith-icon-button:hover { background: var(--surface-hover); }
+
+.monolith-send-button {
+  width: 36px;
+  height: 36px;
+  color: #fff;
+  background: #171719;
+}
+
+.monolith-send-button:hover { background: #2a2a2e; }
+.monolith-send-button:disabled { cursor: default; opacity: .34; }
+.monolith-send-button:disabled:hover { background: #171719; }
+.dark .monolith-send-button { color: #141416; background: #f2f2f3; }
+.dark .monolith-send-button:hover { background: #fff; }
+.dark .monolith-send-button:disabled:hover { background: #f2f2f3; }
+
+/* ── Chat：空会话欢迎形态 = 参考稿的双行大卡 ──
+   上行一行输入（15px 起步、可增高）；下行控件（+ 附件左；模型 / 发送 ↑ 右）；
+   卡内底部为「在项目或文件夹中工作」连体附属条（1px 分隔线 + hover 底色）。
+   发送后由 SessionChat 的底部 Composer 接管。 */
+.monolith-chat-empty-state {
+  width: min(100%, 620px);
+  margin-top: 32px;
+}
+
+.monolith-chat-welcome-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.monolith-chat-composer-shell {
+  width: 100%;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--line-strong) 72%, transparent);
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--surface-soft) 62%, var(--surface));
+  box-shadow: 0 1px 2px rgba(15, 15, 20, .04), 0 10px 28px rgba(15, 15, 20, .05);
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+
+/* 聚焦态：描边轻微加深即可，不需要 ring 外晕。 */
+.monolith-chat-composer-shell:focus-within {
+  border-color: color-mix(in srgb, var(--foreground) 22%, var(--line-strong));
+  box-shadow: 0 1px 2px rgba(15, 15, 20, .04), 0 12px 32px rgba(15, 15, 20, .06);
+}
+
+/* 内层沿用共享 .monolith-chat-composer；底色交给外层卡壳，覆盖旧卡片圆角。 */
+.monolith-welcome-page.is-chat-mode .monolith-chat-composer {
+  border-radius: 15px;
+  background: transparent;
+}
+
+/* 上行输入：与 index.css 旧首页规则同为 3 类特异性，本文件在后加载故生效。 */
+.monolith-welcome-page.is-chat-mode .monolith-chat-composer textarea {
+  height: 52px;
+  min-height: 52px;
+  max-height: 180px;
+  resize: none;
+  overflow-y: auto;
+  padding: 15px 16px 4px;
+  font-size: 15px;
+  line-height: 22px;
+}
+
+/* 下行控件：左 [+ 附件]，右 [模型 ⌄][发送 ↑ 圆钮] */
+.monolith-chat-card-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 10px 10px 12px;
+}
+
+.monolith-chat-card-group { min-width: 0; display: flex; align-items: center; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+.monolith-chat-card-group::-webkit-scrollbar { display: none; }
+
+.monolith-chat-card-controls .monolith-icon-button { color: var(--muted); }
+
+.monolith-chat-card-controls .monolith-icon-button:hover {
+  color: var(--foreground);
+  background: var(--surface-hover);
+}
+
+/* 模型选择器：弱色文字控件（字号随全局对齐 13px，弱化靠 muted 色），hover 恢复常规对比度。 */
+.monolith-chat-card-controls .monolith-model-chip {
+  height: 30px;
+  padding: 0 8px;
+  font-size: 13px;
+}
+
+.monolith-chat-card-controls .monolith-model-chip span { max-width: 170px; }
+
+.monolith-chat-card-controls .monolith-send-button { width: 33px; height: 33px; }
+
+/* 卡片连体附属条：上有 1px 分隔线；行内容由 .monolith-chat-project-row 承载
+   （flex：已选文件夹时右端并排一个清除 × 按钮） */
+.monolith-chat-attached-strip { display: flex; align-items: center; border-top: 1px solid var(--line); }
+.monolith-chat-attached-strip .monolith-chat-project-row { min-width: 0; }
+
+/* 「清除已选文件夹」小 ×：与附件 chip 内移除按钮同形态（弱色、hover 提亮） */
+.monolith-chat-project-clear {
+  width: 26px;
+  height: 26px;
+  display: grid;
+  flex: none;
+  place-items: center;
+  margin-right: 8px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  color: var(--muted);
+  background: transparent;
+}
+.monolith-chat-project-clear:hover { color: var(--foreground); background: var(--surface-hover); }
+.monolith-chat-project-clear svg { display: block; }
+
+.monolith-chat-composer-shell .monolith-composer-attachments { padding: 12px 16px 0; }
+
+.monolith-model-chip {
+  min-width: 0;
+  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: 8px;
+  color: var(--muted);
+  background: transparent;
+  font-size: 13px;
+}
+
+.monolith-model-chip:hover { color: var(--foreground); background: var(--surface-hover); }
+.monolith-model-chip span { max-width: 190px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* 「自动」路由的图标槽徽标（替代品牌图标兜底的「--」）：紧凑描边小胶囊 */
+.composer-auto-glyph { display: inline-flex; flex: none; align-items: center; padding: 1px 4px; border: 1px solid var(--line-strong); border-radius: 4px; color: var(--muted); font-size: 9px; font-weight: 600; letter-spacing: .02em; line-height: 1.2; }
+
+.monolith-model-chip:focus-visible,
+.monolith-icon-button:focus-visible,
+.monolith-code-context-chip:focus-visible,
+.monolith-code-text-action:focus-visible,
+.monolith-code-model-action:focus-visible,
+.monolith-code-round-action:focus-visible,
+.monolith-send-button:focus-visible {
+  outline: 0;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--foreground) 10%, transparent);
+}
+
+/* 「在项目或文件夹中工作」：卡内连体附属行（左图标右文字、hover 背景）。 */
+.monolith-chat-project-row {
+  width: 100%;
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 0;
+  color: var(--muted);
+  background: transparent;
+  font-size: 13px;
+  font-weight: 520;
+  text-align: left;
+}
+
+.monolith-chat-project-row:hover { color: var(--foreground); background: var(--surface-hover); }
+.monolith-chat-project-row svg { flex: none; }
+.monolith-chat-project-row span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.monolith-composer-attachments {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 0 18px 5px;
+  scrollbar-width: none;
+}
+
+.monolith-composer-attachments::-webkit-scrollbar { display: none; }
+
+.monolith-composer-attachment {
+  min-width: 0;
+  max-width: 220px;
+  height: 28px;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 5px;
+  padding: 0 5px 0 9px;
+  border-radius: 8px;
+  color: var(--muted);
+  background: color-mix(in srgb, var(--foreground) 7%, transparent);
+  font-size: 11px;
+}
+
+.monolith-composer-attachment > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.monolith-composer-attachment > button {
+  width: 20px;
+  height: 20px;
+  display: grid;
+  flex: none;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  color: var(--muted);
+  background: transparent;
+}
+.monolith-composer-attachment > button:hover { color: var(--foreground); background: var(--surface-hover); }
+
+/* @file 内联选择器：贴在输入行下方、控件行上方，不改双行结构 */
+.monolith-mention-picker {
+  max-height: 192px;
+  overflow-y: auto;
+  margin: 0 12px 4px;
+  padding: 4px 0;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+}
+.monolith-mention-picker-label {
+  padding: 5px 10px 3px;
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 650;
+}
+.monolith-mention-empty {
+  padding: 6px 10px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.monolith-mention-item {
+  width: 100%;
+  min-height: 32px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px;
+  border: 0;
+  border-radius: 0;
+  color: var(--foreground);
+  background: transparent;
+  font-size: 13px;
+  text-align: left;
+}
+.monolith-mention-item svg { flex: none; color: var(--muted); }
+.monolith-mention-item span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.monolith-mention-item.is-active,
+.monolith-mention-item:hover { background: var(--surface-hover); }
+
+.monolith-mention-types {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px 6px;
+}
+.monolith-mention-type {
+  height: 24px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 6px;
+  color: var(--muted);
+  background: transparent;
+  font-size: 12px;
+  font-weight: 600;
+}
+.monolith-mention-type.is-active,
+.monolith-mention-type:hover {
+  color: var(--foreground);
+  background: var(--surface-hover);
+}
+.monolith-slash-item { justify-content: flex-start; }
+.monolith-slash-cmd { flex: none; font-weight: 650; }
+.monolith-slash-hint {
+  min-width: 0;
+  margin-left: auto;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* Composer 弹层（模型 / 思考菜单）：12px 圆角、细边、轻阴影 */
+.monolith-composer-menu {
+  border: 0;
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: 0 10px 30px rgba(15, 15, 20, .10), 0 0 0 1px var(--line);
+}
+.dark .monolith-composer-menu { box-shadow: 0 10px 30px rgba(0, 0, 0, .34), 0 0 0 1px var(--line); }
+
+/* 菜单项 13px 对齐全局正文档；行高放宽到 36px（对照模型信息弹窗 38px 行高的舒展感） */
+.monolith-composer-menu-item {
+  min-height: 36px;
+  border-radius: 7px;
+  color: var(--foreground);
+  font-size: 13px;
+}
+
+/* 分组标签（provider 名小标题）11.5px：比菜单项低 1.5 档，粗细与弱色维持层级 */
+.monolith-composer-menu-label { padding-block: 6px 4px; color: var(--muted); font-size: 11.5px; font-weight: 650; }
+
+/* Code：标题与概览在上，Composer 始终停靠在空会话页底部。 */
+.monolith-welcome-page.is-code-mode .monolith-welcome-heading-slot { width: min(100%, 760px); }
+
+.usage-overview {
+  width: min(100%, 560px);
+  min-height: 0;
+  flex: 0 1 auto;
+  align-self: flex-start;
+  /* 左边缘与 760px 主内容轴对齐（标题槽居中时的左缘） */
+  margin-left: max(0px, calc((100% - 760px) / 2));
+  overflow: hidden;
+  margin-top: 9px;
+  padding: 12px 14px 13px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--surface-soft) 78%, var(--surface));
+  box-shadow: 0 1px 2px rgba(15, 15, 20, .035);
+}
+
+.usage-overview-toolbar {
+  min-height: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.usage-overview-tabs,
+.usage-range-tabs { display: flex; align-items: center; gap: 4px; }
+
+.usage-overview-tabs button,
+.usage-range-tabs button {
+  height: 26px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 8px;
+  color: var(--muted);
+  background: transparent;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.usage-overview-tabs button:hover,
+.usage-range-tabs button:hover { color: var(--foreground); background: var(--surface-hover); }
+.usage-overview-tabs button.is-active,
+.usage-range-tabs button.is-active { color: var(--foreground); background: var(--surface-muted); }
+
+/* 指标区（A4 升档）：小卡片式 —— 两行四列，每格标签在上、粗体值在下 */
+.usage-metric-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.usage-metric {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  padding: 7px 10px 8px;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--foreground) 4%, transparent);
+}
+
+.usage-metric span {
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 550;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.usage-metric strong {
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--foreground);
+  font-size: 13px;
+  font-weight: 680;
+  line-height: 1.1;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 格子总数固定 26×7（§3.6）：~13px 方格，space-between 均摊剩余列间距 */
+.usage-compact-grid {
+  --usage-week-count: 26;
+  display: grid;
+  grid-template-columns: repeat(var(--usage-week-count), minmax(0, 13px));
+  justify-content: space-between;
+  gap: 3px;
+  width: 100%;
+  margin-top: 10px;
+  overflow: hidden;
+}
+
+.usage-compact-week { min-width: 0; display: grid; grid-template-rows: repeat(7, 13px); gap: 3px; }
+.usage-compact-cell { width: 100%; height: 13px; aspect-ratio: auto; display: block; border-radius: 3px; background: color-mix(in srgb, var(--line-strong) 68%, transparent); }
+.usage-compact-cell.level-1 { background: color-mix(in srgb, var(--primary) 38%, var(--line)); }
+.usage-compact-cell.level-2 { background: color-mix(in srgb, var(--primary) 58%, var(--line)); }
+.usage-compact-cell.level-3 { background: color-mix(in srgb, var(--primary) 78%, var(--line)); }
+.usage-compact-cell.level-4 { background: var(--primary); }
+.usage-compact-cell.is-placeholder { opacity: .28; }
+
+.usage-overview-note {
+  margin: 8px 0 0;
+  color: var(--muted-2);
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.usage-overview-note.is-error { color: var(--muted); }
+
+.usage-model-view { min-height: 0; display: grid; gap: 6px; }
+.usage-model-chart { height: 84px; display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 5px; }
+.usage-model-axis { display: flex; flex-direction: column; justify-content: space-between; padding: 1px 0 17px; color: var(--muted-2); font-size: 10px; text-align: right; }
+.usage-model-bars { min-width: 0; display: flex; align-items: flex-end; gap: 4px; padding: 4px 4px 0; border-bottom: 1px solid var(--line); background: repeating-linear-gradient(to bottom, transparent 0, transparent 29px, color-mix(in srgb, var(--line) 75%, transparent) 30px); }
+.usage-model-bar-column { min-width: 8px; height: 100%; display: flex; flex: 1; align-items: center; justify-content: flex-end; flex-direction: column; gap: 3px; }
+.usage-model-bar-column > span { width: min(100%, 28px); min-height: 2px; border-radius: 3px 3px 0 0; background: var(--primary); }
+.usage-model-bar-column > small { height: 13px; color: var(--muted-2); font-size: 10px; white-space: nowrap; }
+.usage-model-list { max-height: 75px; display: grid; gap: 2px; overflow-y: auto; }
+.usage-model-row { min-width: 0; min-height: 20px; display: grid; grid-template-columns: 7px minmax(70px, 1fr) auto 42px; align-items: center; gap: 5px; color: var(--muted); font-size: 11px; }
+.usage-model-dot { width: 7px; height: 7px; border-radius: 2px; }
+.usage-model-row strong { min-width: 0; overflow: hidden; color: var(--foreground); font-size: 11.5px; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
+.usage-model-row > span:nth-child(3) { text-align: right; white-space: nowrap; }
+.usage-model-row b { color: var(--foreground); font-size: 11px; font-weight: 650; text-align: right; }
+.usage-model-empty { min-height: 96px; display: grid; place-items: center; color: var(--muted-2); font-size: 11px; }
+
+.monolith-code-composer-area {
+  width: min(100%, 760px);
+  flex: none;
+  margin-top: auto;
+  padding-top: 20px;
+}
+
+.monolith-code-context-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 7px;
+}
+
+.monolith-code-context-chip {
+  min-width: 0;
+  height: 31px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  max-width: 260px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 8px;
+  color: var(--muted);
+  background: var(--surface-soft);
+  font-size: 13px;
+}
+
+.monolith-code-context-chip:hover { color: var(--foreground); background: var(--surface-hover); }
+.monolith-code-context-chip span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* 作用域行移到卡片上方（框外）：覆盖 session-timeline.css 里为框内设计的 padding（双类取胜） */
+.monolith-composer-scope-row.monolith-code-scope-row { padding: 0 2px 8px; }
+
+/* 分支只读徽章：无 checkout IPC，纯展示（span，非按钮，无 hover 反馈） */
+.monolith-branch-badge {
+  min-width: 0;
+  max-width: 220px;
+  height: 31px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 10px;
+  border-radius: 8px;
+  color: var(--muted);
+  background: var(--surface-soft);
+  font-size: 13px;
+}
+
+.monolith-branch-badge svg { flex: none; }
+.monolith-branch-badge span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* 卡片下方控件行（框外）：左 [权限菜单][计划胶囊]，右 [努力度菜单] */
+.monolith-code-below-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 4px 0;
+}
+
+.monolith-code-below-group { min-width: 0; display: flex; align-items: center; gap: 7px; }
+
+/* 「计划模式 ⇧Tab」胶囊：点击或 textarea 内 Shift+Tab 在 plan/ask 间切换 */
+.monolith-plan-pill {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 7px;
+  height: 30px;
+  padding: 0 11px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  color: var(--muted);
+  background: transparent;
+  font-size: 13px;
+  font-weight: 550;
+}
+
+.monolith-plan-pill:hover {
+  color: var(--foreground);
+  border-color: color-mix(in srgb, var(--foreground) 26%, var(--line-strong));
+}
+
+.monolith-plan-pill kbd {
+  padding: 1px 5px;
+  border-radius: 4px;
+  color: var(--muted-2);
+  background: color-mix(in srgb, var(--foreground) 7%, transparent);
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 620;
+}
+
+/* 高亮色与权限菜单的 plan 蓝对齐（同屏两处 plan 指示不能一蓝一金） */
+.monolith-plan-pill.is-active {
+  color: var(--foreground);
+  border-color: color-mix(in srgb, #3b82f6 55%, var(--line-strong));
+  background: color-mix(in srgb, #3b82f6 12%, transparent);
+}
+
+.monolith-plan-pill.is-active kbd { color: var(--muted); }
+
+.monolith-plan-pill:focus-visible {
+  outline: 0;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--foreground) 10%, transparent);
+}
+
+.monolith-code-composer {
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--surface-soft) 84%, var(--surface));
+  box-shadow: 0 1px 2px rgba(15, 15, 20, .035), 0 8px 22px rgba(15, 15, 20, .04);
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+
+.monolith-code-composer:focus-within {
+  border-color: color-mix(in srgb, var(--foreground) 30%, var(--line-strong));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--foreground) 5%, transparent);
+}
+
+.monolith-code-composer textarea {
+  height: 66px;
+  min-height: 66px;
+  max-height: 126px;
+  resize: vertical;
+  overflow: auto;
+  padding: 18px 18px 10px;
+  font-size: 15px;
+  line-height: 24px;
+}
+
+/* 覆盖旧首页规则的更高选择器，保持紧凑的单行输入高度。 */
+.monolith-welcome-page.is-code-mode .monolith-code-composer textarea {
+  height: 66px;
+  min-height: 66px;
+}
+
+.monolith-code-composer-footer {
+  min-height: 43px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 2px 9px 8px;
+}
+
+.monolith-code-footer-group { min-width: 0; display: flex; align-items: center; gap: 5px; overflow-x: auto; scrollbar-width: none; }
+.monolith-code-footer-group::-webkit-scrollbar { display: none; }
+.monolith-code-text-action,
+.monolith-code-model-action,
+.monolith-code-round-action {
+  height: 31px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 7px;
+  color: var(--muted);
+  background: transparent;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.monolith-code-text-action:hover,
+.monolith-code-model-action:hover,
+.monolith-code-round-action:hover { color: var(--foreground); background: var(--surface-hover); }
+.monolith-code-round-action { width: 31px; padding: 0; }
+.monolith-code-model-action { min-width: 0; max-width: 190px; }
+.monolith-code-model-action span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.monolith-code-send { width: 31px; height: 31px; }
+
+/* ── 权限模式着色：仅触发器的首个 SVG（盾牌）随 is-<mode> 变色，chevron 与文字保持既有弱色，
+   一眼识别当前授权风险。:first-child 成立的前提是 Shield 为触发器首个元素子节点
+   （SessionChat 的 PermissionModeMenu 与 WelcomePage 的 PermissionMenu 均如此）。
+   ask（询问）不单列 = 默认 var(--muted)。
+   plan 用固定蓝 #3b82f6 而非 var(--primary)：强调色可被主题换成金/绿/紫等，语义会漂移。 ── */
+.monolith-code-text-action.is-plan svg:first-child { color: #3b82f6; }
+.monolith-code-text-action.is-auto_accept svg:first-child { color: var(--success); }
+.monolith-code-text-action.is-auto svg:first-child { color: var(--warning); }
+.monolith-code-text-action.is-bypass svg:first-child { color: var(--danger); }
+
+/* ── Session 停靠形态：双行（上行输入，下行控件） ──
+   旧单行规则在 session-timeline.css（其加载晚于本文件），同特异性会输，
+   故本组覆盖一律用 .monolith-task-composer.monolith-session-composer 双类取胜。 */
+.monolith-task-composer.monolith-session-composer { border-radius: 17px; }
+
+/* 上行输入：15px、起步高约 42px；同时压过 index.css 的 .monolith-task-composer textarea */
+.monolith-task-composer.monolith-session-composer textarea {
+  height: 42px;
+  min-height: 42px;
+  max-height: 180px;
+  resize: none;
+  overflow-y: auto;
+  padding: 11px 14px 2px;
+  font-size: 15px;
+  line-height: 22px;
+}
+
+/* 下行控件：左 [权限][+ 附件]，右 [模型][努力度][发送/停止] */
+.monolith-session-controls {
+  min-height: 43px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 8px 8px 9px;
+}
+
+.monolith-session-controls-group { min-width: 0; display: flex; align-items: center; gap: 5px; overflow-x: auto; scrollbar-width: none; }
+.monolith-session-controls-group::-webkit-scrollbar { display: none; }
+
+/* token 行：与 session-timeline.css 的 12px 基准对齐（保留三类选择器覆盖，防旧规则回退） */
+.monolith-composer-stack.monolith-session-composer-stack .composer-context { font-size: 12px; }
+
+@media (max-width: 760px) {
+  .monolith-welcome-page.is-chat-mode .monolith-welcome-center { padding: 32px 16px clamp(56px, 13vh, 120px); }
+  .monolith-welcome-page.is-code-mode .monolith-welcome-center { padding: 28px 16px 14px; }
+  .monolith-welcome-heading-slot,
+  .monolith-welcome-heading { min-height: 52px; }
+  .monolith-welcome-heading img { width: 32px; height: 29px; }
+  .monolith-welcome-heading h1 { font-size: clamp(23px, 6vw, 29px); }
+  .monolith-chat-empty-state { margin-top: 24px; }
+  .monolith-chat-card-controls { padding: 4px 8px 8px 10px; }
+  .monolith-model-chip span { display: none; }
+  .usage-overview { margin-top: 9px; padding: 10px 12px 11px; }
+  .usage-compact-grid { justify-content: start; overflow-x: auto; padding-bottom: 2px; }
+  .monolith-code-composer-area { padding-top: 20px; }
+  .monolith-code-model-action span { display: none; }
+}
+
+@media (max-width: 500px) {
+  .usage-metric-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
+  .usage-model-row { grid-template-columns: 7px minmax(54px, 1fr) auto 40px; gap: 4px; }
+  /* 10px 日期标签在窄宽度下隔列显示，避免相邻标签重叠 */
+  .usage-model-bar-column:nth-child(even) > small { visibility: hidden; }
+  .monolith-welcome-heading h1 { font-size: 23px; }
+}
+
+.workspace:has(.bottom-dock-shell) .monolith-welcome-page.is-code-mode .monolith-welcome-center {
+  padding-top: 18px;
+  padding-bottom: 8px;
+}
+
+.workspace:has(.bottom-dock-shell) .monolith-welcome-heading-slot,
+.workspace:has(.bottom-dock-shell) .monolith-welcome-heading { min-height: 46px; }
+.workspace:has(.bottom-dock-shell) .monolith-welcome-heading img { width: 30px; height: 28px; }
+.workspace:has(.bottom-dock-shell) .monolith-welcome-heading h1 { font-size: 27px; }
+.workspace:has(.bottom-dock-shell) .usage-overview { margin-top: 8px; }
+.workspace:has(.bottom-dock-shell) .usage-overview-note { display: none; }
+.workspace:has(.bottom-dock-shell) .monolith-code-composer-area { padding-top: 9px; }
+
+@media (max-height: 760px) and (min-width: 761px) {
+  .monolith-welcome-page.is-code-mode .monolith-welcome-center { padding-top: 25px; }
+  .usage-overview { margin-top: 8px; }
+  .usage-metric { min-height: 0; padding: 5px 9px 6px; }
+  .usage-compact-grid { margin-top: 8px; }
+  .usage-overview-note { margin-top: 6px; }
+  .monolith-code-composer-area { padding-top: 10px; }
+}
+
+/* ── 分区模型芯片（参考 OpenCode 触发器）：主体开信息面板，尾部箭头开模型菜单 ──
+   容器沿用 .monolith-model-chip（+ 变体类）以继承既有布局规则（inspector 收窄、
+   190px 截断、移动端隐藏文本），此处仅中和容器自身的按钮态并拆分内部命中区。 */
+.monolith-model-chip.monolith-model-chip-split {
+  gap: 0;
+  align-items: stretch;
+  padding: 0;
+  font-size: 13px;
+}
+.monolith-model-chip.monolith-model-chip-split:hover { color: var(--muted); background: transparent; }
+
+.monolith-model-chip-split > button {
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  border: 0;
+  color: inherit;
+  background: transparent;
+  font: inherit;
+}
+.monolith-model-chip-split > button:hover { color: var(--foreground); background: var(--surface-hover); }
+.monolith-model-chip-split > button:focus-visible {
+  outline: 0;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--foreground) 10%, transparent);
+}
+
+.monolith-model-chip-main {
+  gap: 7px;
+  padding: 0 5px 0 9px;
+  border-radius: 8px 0 0 8px;
+}
+.monolith-model-chip-arrow {
+  flex: none;
+  justify-content: center;
+  padding: 0 6px;
+  border-radius: 0 8px 8px 0;
+}
+.monolith-model-chip-effort { flex: none; color: var(--muted); font-size: 12px; }
+.monolith-model-chip-main:hover .monolith-model-chip-effort { color: var(--muted); }
+
+/* 右栏打开时不再整体缩为 32px 图标块（分区后是两个按钮）：改为只藏文本、保留图标 + 箭头 */
+.workspace.inspector-open .monolith-model-chip.monolith-model-chip-split {
+  width: auto;
+  min-width: 0;
+  padding: 0;
+  overflow: visible;
+  font-size: 13px;
+  justify-content: flex-start;
+}
+.workspace.inspector-open .monolith-model-chip-split .monolith-model-chip-name,
+.workspace.inspector-open .monolith-model-chip-split .monolith-model-chip-effort { display: none; }
+
+@media (max-width: 760px) {
+  /* 旧规则隐藏 .monolith-model-chip 下所有 span：分区芯片保留品牌图标 */
+  .monolith-model-chip-split .composer-brand-icon { display: inline-flex; }
+}
+
+/* ── 模型信息弹窗（芯片主体点击；版式对照 OpenCode 模型弹窗） ── */
+.monolith-model-popover {
+  width: 312px;
+  padding: 6px;
+}
+
+.monolith-model-popover-row {
+  width: 100%;
+  min-height: 38px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 8px;
+  color: var(--foreground);
+  background: transparent;
+  font-size: 13px;
+  text-align: left;
+}
+.monolith-model-popover-row:hover { background: var(--surface-hover); }
+.monolith-model-popover-row > svg { flex: none; color: var(--muted-2); }
+.monolith-model-popover-row-label { flex: none; font-weight: 550; }
+.monolith-model-popover-row-value {
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  color: var(--muted);
+}
+.monolith-model-popover-row-value > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 思考能力行内展开的四档选择（关 / 低 / 中 / 高） */
+.monolith-model-popover-effort-list { padding: 1px 0 3px; }
+.monolith-model-popover-effort-item {
+  width: 100%;
+  min-height: 30px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 8px 0 24px;
+  border: 0;
+  border-radius: 7px;
+  color: var(--foreground);
+  background: transparent;
+  font-size: 12px;
+  text-align: left;
+}
+.monolith-model-popover-effort-item:hover { background: var(--surface-hover); }
+.monolith-model-popover-effort-item svg { flex: none; margin-left: auto; color: var(--muted); }
+
+/* 上下文窗口小节：标题行（可折叠）+ 进度条 + 估算明细 */
+.monolith-model-popover-context { padding: 2px 8px 6px; }
+.monolith-model-popover-context-head {
+  width: 100%;
+  min-height: 32px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  border: 0;
+  color: var(--muted);
+  background: transparent;
+  font-size: 13px;
+  font-weight: 550;
+  text-align: left;
+}
+.monolith-model-popover-context-head svg { flex: none; }
+.monolith-model-popover-context-value {
+  min-width: 0;
+  margin-left: auto;
+  overflow: hidden;
+  font-weight: 400;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.monolith-model-popover-progress {
+  height: 4px;
+  margin: 2px 0 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--foreground) 8%, transparent);
+  overflow: hidden;
+}
+.monolith-model-popover-progress > i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--foreground) 55%, transparent);
+}
+
+.monolith-model-popover-breakdown-title { padding: 5px 0 3px; color: var(--muted); font-size: 12px; }
+.monolith-model-popover-breakdown-row {
+  min-height: 26px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--foreground);
+  font-size: 12px;
+}
+.monolith-model-popover-breakdown-dot {
+  width: 10px;
+  height: 10px;
+  flex: none;
+  border-radius: 3px;
+}
+.monolith-model-popover-breakdown-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* token 数与百分比两列右对齐（em/i 仅作列语义，非斜体） */
+.monolith-model-popover-breakdown-row em {
+  margin-left: auto;
+  color: var(--muted);
+  font-style: normal;
+  text-align: right;
+}
+.monolith-model-popover-breakdown-row i {
+  min-width: 46px;
+  flex: none;
+  color: var(--muted);
+  font-style: normal;
+  text-align: right;
+}
+
+.monolith-model-popover-note {
+  display: flex;
+  align-items: center;
+  min-height: 24px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.monolith-model-popover-note.is-warning { color: var(--warning); }
+
+/* 底部动作行：「压缩上下文」 */
+.monolith-model-popover-action {
+  width: 100%;
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 8px;
+  color: var(--foreground);
+  background: transparent;
+  font-size: 13px;
+  text-align: left;
+}
+.monolith-model-popover-action:hover { background: var(--surface-hover); }
+.monolith-model-popover-action svg { flex: none; color: var(--muted); }
+/* 无会话可压缩时置灰（面板行常驻，与上下文窗口分段一致） */
+.monolith-model-popover-action:disabled { opacity: 0.45; cursor: default; }
+.monolith-model-popover-action:disabled:hover { background: transparent; }
+
+/* ── Session 紧凑单行形态（对照 Cursor follow-up 输入条）──
+   .is-session-compact 常驻会话停靠形态；未展开时用 grid + display:contents 把既有
+   「输入行 + 控件行」DOM 拍平成 [+][输入][模型芯片][发送] 单行（≈45px、大圆角），
+   TaskComposer 在聚焦 / 内容非空 / 有附件时追加 .is-expanded 还原上方的双行规则。
+   选择器统一三类起步：需同时压过本文件旧 session 规则与晚加载的 session-timeline.css。 */
+.monolith-task-composer.is-session-compact {
+  transition: border-color .15s ease, box-shadow .15s ease, border-radius .18s ease;
+}
+
+.monolith-task-composer.is-session-compact:not(.is-expanded) {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  grid-template-areas: "attach input chip send";
+  align-items: center;
+  column-gap: 4px;
+  padding: 7px 8px;
+  border-radius: 23px;
+}
+
+/* 控件行两层容器摊平成 grid item（DOM 不动，展开态自动回退为既有 flex 双行） */
+.monolith-task-composer.is-session-compact:not(.is-expanded) .monolith-session-controls,
+.monolith-task-composer.is-session-compact:not(.is-expanded) .monolith-session-controls-group { display: contents; }
+
+/* 次级控件槽（权限 / 思考菜单）：展开态以 contents 融入控件行，紧凑态整槽隐藏 */
+.monolith-task-composer.is-session-compact .monolith-session-slot { display: contents; }
+.monolith-task-composer.is-session-compact:not(.is-expanded) .monolith-session-slot { display: none; }
+
+/* 单行输入：一行文字高度、垂直居中；展开态回落到上方 42px 起步的既有规则 */
+.monolith-task-composer.is-session-compact:not(.is-expanded) textarea {
+  grid-area: input;
+  height: 24px;
+  min-height: 24px;
+  padding: 1px 6px;
+}
+
+.monolith-task-composer.is-session-compact:not(.is-expanded) .monolith-code-round-action {
+  grid-area: attach;
+  border-radius: 999px;
+}
+.monolith-task-composer.is-session-compact:not(.is-expanded) .monolith-model-chip { grid-area: chip; }
+.monolith-task-composer.is-session-compact:not(.is-expanded) .monolith-send-button { grid-area: send; }
+
+/* 附件行 / 内联选择器只应在展开态出现（有附件或有内容必然展开）；
+   防御性跨满整行，异常态下也不会挤坏单行网格 */
+.monolith-task-composer.is-session-compact:not(.is-expanded) .monolith-composer-attachments,
+.monolith-task-composer.is-session-compact:not(.is-expanded) .monolith-mention-picker { grid-column: 1 / -1; }

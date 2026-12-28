@@ -1,0 +1,78 @@
+[workspace]
+resolver = "2"
+members = [
+    "apps/monolith-desktop/src-tauri",
+    "crates/monolith-domain",
+    "crates/monolith-db",
+    "crates/monolith-provider",
+    "crates/monolith-provider-openai",
+    "crates/monolith-provider-anthropic",
+    "crates/monolith-agent",
+    "crates/monolith-router",
+    "crates/monolith-tools",
+    "crates/monolith-security",
+    "crates/monolith-protocol",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+repository = "https://github.com/monolith/monolith"
+
+[workspace.dependencies]
+# Async runtime
+tokio = { version = "1", features = ["full"] }
+tokio-util = "0.7"
+
+# Serialization
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+# Database
+sqlx = { version = "0.8", features = ["runtime-tokio-rustls", "sqlite", "macros", "migrate", "uuid", "chrono"] }
+
+# HTTP
+reqwest = { version = "0.12", features = ["json", "stream", "rustls-tls"], default-features = false }
+
+# Error handling
+anyhow = "1"
+thiserror = "2"
+
+# Logging
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
+
+# IDs
+uuid = { version = "1", features = ["v7", "serde"] }
+
+# Media / artifact integrity
+base64 = "0.22"
+sha2 = "0.10"
+
+# Time
+chrono = { version = "0.4", features = ["serde"] }
+
+# Keyring（仅保留作旧密钥迁移读取；主存储为本地加密文件）。
+# keyring v3 的平台后端是 opt-in feature：不启用时会静默退化为进程内 mock 存储
+# （写入被丢弃、读取永远为空）——这曾导致 API Key 保存后无法测试的 P0 故障。
+keyring = { version = "3", features = ["windows-native", "apple-native", "sync-secret-service"] }
+
+# Internal crates
+monolith-domain = { path = "crates/monolith-domain" }
+monolith-db = { path = "crates/monolith-db" }
+monolith-provider = { path = "crates/monolith-provider" }
+monolith-provider-openai = { path = "crates/monolith-provider-openai" }
+monolith-provider-anthropic = { path = "crates/monolith-provider-anthropic" }
+monolith-agent = { path = "crates/monolith-agent" }
+monolith-router = { path = "crates/monolith-router" }
+monolith-tools = { path = "crates/monolith-tools" }
+monolith-security = { path = "crates/monolith-security" }
+monolith-protocol = { path = "crates/monolith-protocol" }
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "s"
+panic = "abort"
+strip = true

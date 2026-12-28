@@ -1,0 +1,24 @@
+@import "./tokens.css";
+@import "./shell.css";
+@import "./sidebar.css";
+@import "./sidebar-feature-pages.css";
+@import "./tool-panel.css";
+@import "./composer.css";
+@import "./usage.css";
+@import "./session-timeline.css";
+@import "./bottom-dock.css";
+@import "./models.css";
+@import "./management.css";
+@import "./motion.css";
+@import "./feature-pages.css";
+@import "./workspace-pages.css";
+@import "./model-config.css";
+@import "./settings.css";
+@import "./source-control.css";
+
+/* 统一采用无外框按钮；选项卡仍保留自身的 active 下划线。 */
+button:not([role="tab"]) { border: 0 !important; }
+
+/* 鼠标点击不留下浏览器默认外框；键盘操作仍保留可见焦点。 */
+button:focus:not(:focus-visible) { outline: none; }
+button:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }

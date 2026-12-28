@@ -1,0 +1,25 @@
+[package]
+name = "monolith-security"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+monolith-domain.workspace = true
+keyring.workspace = true
+reqwest.workspace = true
+tokio.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+uuid.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+anyhow.workspace = true
+sha2.workspace = true
+quick-xml = "0.36"
+base64.workspace = true
+dirs = "5"
+
+# Windows DPAPI（CryptProtectData / CryptUnprotectData，用户级作用域），
+# 用于本地凭据文件的透明加密。
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.60", features = ["Win32_Foundation", "Win32_Security_Cryptography"] }

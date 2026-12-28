@@ -1,0 +1,427 @@
+/* 右栏顶部：34px 纯图标标签条（§3.7）。背景与主区画布连续，仅底部一条分隔线。
+   参考稿密度：图标胶囊近乎相邻（2px 间距），条内 8px 水平内边距，激活项为圆角底色胶囊。 */
+.tool-panel-tabs {
+  height: 34px;
+  min-height: 34px;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+  padding: 0 8px;
+  border-bottom: 1px solid var(--line);
+  background: transparent;
+}
+.tool-panel-tabs button {
+  width: 26px;
+  height: 26px;
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-small);
+  color: var(--muted);
+  background: transparent;
+}
+.tool-panel-tabs button:hover { color: var(--foreground); background: var(--surface-hover); }
+.tool-panel-tabs button.is-active,
+.tool-panel-tabs button[aria-pressed="true"] { color: var(--foreground); background: var(--surface-soft); }
+.tool-panel-tabs-spacer { flex: 1; }
+/* 第二行工具行（参考稿形态）：每个标签都有与图标条同高的 34px 行，
+   左侧标签图标 + 标题、右侧真实元信息（如工作区名），底部一条分隔线；
+   浏览器标签由同高的 .browser-toolbar（导航 + 地址栏）充当本行。 */
+.tool-panel-toolbar {
+  height: 34px;
+  min-height: 34px;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 7px;
+  padding: 0 10px;
+  border-bottom: 1px solid var(--line);
+  background: transparent;
+}
+.tool-panel-toolbar > svg { flex: none; color: var(--muted); }
+.tool-panel-toolbar-title { min-width: 0; overflow: hidden; color: var(--foreground); font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
+.tool-panel-toolbar-meta { min-width: 0; margin-left: auto; overflow: hidden; color: var(--muted-2); font-size: 11.5px; text-overflow: ellipsis; white-space: nowrap; }
+/* 工具行右端的真实操作按钮（git 刷新 / files 刷新等）：与图标条胶囊同一 hover 语义 */
+.tool-panel-toolbar-button { width: 26px; height: 26px; display: inline-grid; flex: none; place-items: center; margin-left: auto; padding: 0; border: 0; border-radius: var(--radius-small); color: var(--muted); background: transparent; }
+.tool-panel-toolbar-button:hover { color: var(--foreground); background: var(--surface-hover); }
+.tool-panel-toolbar-button:disabled { opacity: .4; cursor: default; }
+/* files 工具行的实时过滤输入：与浏览器地址栏同一扁平形态 */
+.tool-panel-search { min-width: 0; height: 26px; display: flex; flex: 1; align-items: center; gap: 6px; padding: 0 8px; border: 1px solid transparent; border-radius: var(--radius-control); color: var(--muted); background: transparent; }
+.tool-panel-search:hover { background: var(--surface-hover); }
+.tool-panel-search:focus-within { border-color: var(--line-strong); background: var(--surface-soft); }
+.tool-panel-search svg { flex: none; }
+.tool-panel-search input { min-width: 0; flex: 1; border: 0; outline: 0; color: var(--foreground); background: transparent; font-size: 13px; }
+.tool-panel-search input::placeholder { color: var(--muted-2); }
+/* 面板本体透明：与主工作区共用同一画布（覆盖 index.css 的旧底色）。 */
+.agent-inspector-panel { background: transparent; }
+/* 内容只在内部滚动，绝不把面板撑宽/撑高：切标签时框架几何保持不变。
+   flex 列让标签级空态可占满剩余高度，在面板内垂直居中（参考稿空态形态）。 */
+.agent-inspector-content {
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+}
+.agent-inspector-content > .tool-panel-empty-row { flex: 1; }
+.agent-inspector-content::-webkit-scrollbar { display: block; width: 5px; }
+.agent-inspector-content::-webkit-scrollbar-thumb { border-radius: var(--radius-pill); background: var(--line-strong); }
+/* 紧凑空态：一行图标 + 一句话（§3.7），不使用大块占位卡片。 */
+.tool-panel-empty-row {
+  width: 100%;
+  min-height: 44px;
+  display: flex;
+  align-self: stretch;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 14px 16px;
+  color: var(--muted-2);
+  font-size: 12px;
+}
+.tool-panel-empty-row svg { flex: none; }
+.tool-panel-empty-row span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tool-panel-empty-row kbd { color: var(--muted-2); font: 11px ui-monospace, "Cascadia Code", Consolas, monospace; }
+/* files 无工作区空态：紧凑提示行 + 真实“打开文件夹”按钮（垂直居中成组） */
+.tool-panel-files-empty { display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+.tool-panel-files-empty > .tool-panel-empty-row { min-height: 0; flex: none; padding: 0 16px 8px; }
+.tool-panel-empty-action { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 12px; border: 1px solid var(--line); border-radius: var(--radius-control); color: var(--foreground); background: var(--surface); font-size: 12px; }
+.tool-panel-empty-action:hover { background: var(--surface-hover); }
+/* 右栏终端标签：填满内容区；TerminalView 自带的 18px 标题条由面板 34px 工具行取代 */
+.inspector-terminal { min-height: 0; display: flex; flex: 1; flex-direction: column; overflow: hidden; }
+.inspector-terminal .terminal-view-toolbar { display: none; }
+/* 右栏内嵌 Monaco 工作台：面包屑/保存工具行与面板 34px 工具行体系同高；
+   容器透明与画布连续（编辑器本体底色由跟随应用主题的 Monaco 主题承担）。 */
+.agent-inspector-content .editor-context-bar { min-height: 34px; background: transparent; }
+.agent-inspector-content .editor-status-bar { background: transparent; }
+/* Git 标签（GitPanel 面板化形态）：34px 工具行 + 紧凑子视图切换 + 内部滚动 */
+.git-panel { min-width: 0; min-height: 0; display: flex; flex: 1; flex-direction: column; }
+.git-panel-branch { min-width: 0; overflow: hidden; color: var(--muted-2); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+.git-panel-views { height: 30px; min-height: 30px; display: flex; flex: none; align-items: center; gap: 2px; padding: 0 8px; border-bottom: 1px solid var(--line); }
+.git-panel-view-tab { height: 22px; display: inline-flex; flex: none; align-items: center; padding: 0 9px; border: 0; border-radius: var(--radius-small); color: var(--muted); background: transparent; font-size: 12px; }
+.git-panel-view-tab:hover { color: var(--foreground); background: var(--surface-hover); }
+.git-panel-view-tab.is-active { color: var(--foreground); background: var(--surface-soft); }
+.git-panel-scroll { min-height: 0; flex: 1; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
+/* 340-440px 宽度下目录路径限宽省略，文件名优先 */
+.git-panel .git-file-dir { max-width: 42%; flex: none; }
+/* 提交信息下方的紧凑提交按钮（右对齐），替代原 btn-primary 全宽大按钮 */
+.git-commit-actions { display: flex; justify-content: flex-end; margin-top: 6px; }
+.git-commit-submit { height: 24px; display: inline-flex; align-items: center; gap: 5px; padding: 0 10px; border: 0; border-radius: var(--radius-small); color: var(--primary-foreground); background: var(--primary); font-size: 12px; }
+.git-commit-submit:hover { background: var(--primary-hover); }
+.git-commit-submit:disabled { opacity: .5; cursor: default; }
+.agent-inspector-section { padding: 0; }
+.agent-inspector-section > button { min-height: 28px; }
+/* 侧边会话：迷你对话视图（覆盖 index.css 的旧灰卡形态）。
+   用户消息右对齐浅色小气泡、助手消息左对齐无框正文，贴近主对话区的视觉语言；
+   不再逐条标注代理名。正文 13px，相邻消息 8px 紧凑间距。 */
+.inspector-session-messages { gap: 8px; }
+.inspector-session-message {
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.inspector-session-message p { font-size: 13px; line-height: 1.6; }
+.inspector-session-message.is-user {
+  align-self: flex-end;
+  max-width: 86%;
+  padding: 7px 11px;
+  border-radius: 12px;
+  border-bottom-right-radius: 4px;
+  background: var(--surface-soft);
+}
+.inspector-session-message.is-assistant { align-self: stretch; }
+/* Diff / Tasks / SubAgents：右栏 Review 工作面，不改 34px 工具行容器 */
+.agent-inspector-content > .inspector-diff,
+.agent-inspector-content > .inspector-task-list { min-height: 0; display: flex; flex: 1; flex-direction: column; }
+.inspector-diff { min-width: 0; }
+.inspector-diff-files { flex: none; max-height: 38%; overflow-y: auto; border-bottom: 1px solid var(--line); scrollbar-width: thin; }
+.inspector-diff-file {
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 10px;
+  border: 0;
+  color: var(--foreground);
+  background: transparent;
+  font-size: 12px;
+  text-align: left;
+}
+.inspector-diff-file:hover { background: var(--surface-hover); }
+.inspector-diff-file.is-selected { background: var(--surface-soft); }
+.inspector-diff-code { flex: none; min-width: 1.6em; color: var(--muted-2); font: 11px ui-monospace, "Cascadia Code", Consolas, monospace; }
+.inspector-diff-code.is-add { color: var(--success); }
+.inspector-diff-code.is-del { color: var(--danger); }
+.inspector-diff-badge { flex: none; padding: 1px 6px; border-radius: var(--radius-small); color: var(--muted); background: var(--surface-hover); font-size: 11px; }
+.inspector-diff-hunks { min-height: 0; flex: 1; overflow: auto; scrollbar-width: thin; }
+.inspector-diff-hunks > .tool-panel-empty-row { min-height: 72px; flex: 1; }
+.inspector-diff-hunk { margin: 0; }
+.inspector-diff-hunk-head { padding: 4px 10px; color: var(--muted); background: var(--surface-soft); font: 11px ui-monospace, "Cascadia Code", Consolas, monospace; }
+.inspector-diff-line {
+  margin: 0;
+  padding: 0 10px;
+  overflow: hidden;
+  color: var(--muted);
+  font: 12px/1.55 ui-monospace, "Cascadia Code", Consolas, monospace;
+  text-overflow: ellipsis;
+  white-space: pre;
+}
+.inspector-diff-line.is-add { color: var(--success); background: color-mix(in srgb, var(--success) 12%, transparent); }
+.inspector-diff-line.is-del { color: var(--danger); background: color-mix(in srgb, var(--danger) 12%, transparent); }
+.inspector-diff-line.is-meta { color: var(--muted-2); }
+.inspector-diff-actions { display: flex; flex: none; gap: 6px; padding: 8px 10px; border-top: 1px solid var(--line); }
+.inspector-action-button {
+  height: 26px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  color: var(--foreground);
+  background: var(--surface);
+  font-size: 12px;
+}
+.inspector-action-button:hover { background: var(--surface-hover); }
+.inspector-action-button:disabled { opacity: .4; cursor: default; }
+.inspector-action-button.is-danger { color: var(--danger); }
+.inspector-task-list { gap: 8px; padding: 10px; overflow-y: auto; scrollbar-width: thin; }
+.inspector-task-card { padding: 8px; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--surface-soft); }
+.inspector-task-title { display: flex; align-items: center; gap: 6px; }
+.inspector-task-usage { margin: 5px 0 0; color: var(--muted); font-size: 11px; }
+.inspector-task-meta { margin: 4px 0 0; color: var(--muted); font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.inspector-task-actions { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 7px; }
+.inspector-context-stats { display: flex; flex-direction: column; gap: 2px; padding: 2px 8px 6px; color: var(--muted); font-size: 12px; }
+/* 流式中的实时预览：助手正文形态，弱化为 muted（状态行「生成中…」在顶部摘要区） */
+.inspector-session-message.is-live { border: 0; }
+.inspector-session-message.is-live p { color: var(--muted); }
+/* 内嵌浏览器：一行紧凑地址栏 + 页面区，无标签行/状态条等装饰（参考稿形态）。 */
+.browser-tab { min-height: 100%; display: flex; flex-direction: column; background: transparent; }
+.browser-toolbar { height: 34px; min-height: 34px; display: flex; flex: none; align-items: center; gap: 2px; padding: 0 8px; border-bottom: 1px solid var(--line); background: transparent; }
+.browser-toolbar > button { width: 26px; height: 26px; display: grid; flex: none; place-items: center; border: 0; border-radius: var(--radius-small); color: var(--muted); background: transparent; }
+.browser-toolbar > button:hover { color: var(--foreground); background: var(--surface-hover); }
+.browser-toolbar > button:disabled { opacity: .35; cursor: default; }
+/* 地址栏按参考稿做扁平形态：静止时无边框底色，悬停/聚焦才浮现轻量表面。 */
+.browser-address { min-width: 0; height: 26px; display: flex; flex: 1; align-items: center; gap: 6px; margin-left: 3px; padding: 0 8px; border: 1px solid transparent; border-radius: var(--radius-control); color: var(--muted); background: transparent; }
+.browser-address:hover { background: var(--surface-hover); }
+.browser-address:focus-within { border-color: var(--line-strong); background: var(--surface-soft); }
+.browser-address input { min-width: 0; flex: 1; border: 0; outline: 0; color: var(--foreground); background: transparent; font-size: 13px; }
+.browser-address input::placeholder { color: var(--muted-2); }
+.browser-viewport { min-height: 0; display: flex; flex: 1; overflow: hidden; color: var(--muted); background: var(--background); }
+.browser-viewport iframe { width: 100%; height: 100%; border: 0; background: #fff; }
+.image-preview-workbench { min-height: 100%; display: flex; flex-direction: column; background: var(--surface); }
+.image-preview-toolbar { min-height: 38px; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 12px; border-bottom: 1px solid var(--line); background: var(--surface-soft); }
+.image-preview-title { min-width: 0; display: flex; align-items: center; gap: 7px; color: var(--foreground); font-size: 13px; }
+.image-preview-title svg { color: var(--primary); }
+.image-preview-title strong, .image-preview-toolbar > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.image-preview-toolbar > span { color: var(--muted-2); font: 11px ui-monospace, "Cascadia Code", Consolas, monospace; }
+.image-preview-canvas { min-height: 0; display: grid; flex: 1; place-items: center; padding: 24px; background: repeating-conic-gradient(color-mix(in srgb, var(--surface-soft) 88%, var(--background)) 0 25%, color-mix(in srgb, var(--surface) 90%, var(--background)) 0 50%) 50% / 20px 20px; }
+.image-preview-canvas img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 8px; box-shadow: 0 14px 38px rgba(0, 0, 0, .16); }
+.image-preview-empty { display: flex; flex-direction: column; align-items: center; gap: 7px; color: var(--muted); text-align: center; }
+.image-preview-empty svg { color: var(--muted-2); }
+.image-preview-empty strong { color: var(--foreground); font-size: 13px; }
+.image-preview-empty span { max-width: 300px; overflow: hidden; color: var(--muted-2); font: 11px ui-monospace, "Cascadia Code", Consolas, monospace; text-overflow: ellipsis; white-space: nowrap; }
+.image-preview-status { min-height: 28px; display: flex; align-items: center; justify-content: space-between; padding: 0 12px; border-top: 1px solid var(--line); color: var(--muted-2); font-size: 11px; }
+.collapsed-tool-launcher-button,
+.collapsed-tool-terminal-button { display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border: 0; border-radius: 7px; color: var(--muted); background: transparent; box-shadow: none; outline: none; transition: color .14s ease, background .14s ease; }
+.collapsed-tool-launcher-button:hover,
+.collapsed-tool-terminal-button:hover { color: var(--foreground); background: var(--surface-hover); }
+.collapsed-tool-launcher-button[aria-pressed="true"],
+.collapsed-tool-terminal-button[aria-pressed="true"] {
+  color: var(--foreground);
+  background: transparent;
+}
+.collapsed-tool-launcher-button[aria-pressed="true"] { background: transparent; }
+/* 工作区结构：主内容、右栏和底部 Dock 共用连续边界。 */
+.workspace-frame {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  overflow: hidden;
+}
+.workspace-frame-with-tools {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  /* 画布色统一由 --background 承担（§3.1）：主区/右栏/底栏共享同一画布。 */
+  background: var(--background);
+  box-shadow: none;
+}
+.workspace-layout {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  overflow: hidden;
+}
+.workspace-main-row {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+}
+.workspace-main-view {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* 顶部横幅中的控制区：两个独立入口，不使用共享胶囊背景。 */
+/* 顶部控制条：44px，属主工作区 DOM；右端两个无外框按钮位置稳定 */
+.workspace-tool-banner {
+  height: 44px;
+  min-height: 44px;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0;
+  padding: 0 12px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.workspace-tool-banner-title { min-width: 0; display: flex; align-items: center; gap: 9px; color: var(--foreground); }
+.workspace-tool-banner-title > svg { flex: none; color: var(--muted); }
+.workspace-tool-banner-title > svg { width: 17px; height: 17px; }
+.workspace-tool-banner-title strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; font-weight: 650; }
+.workspace-tool-banner-title button { width: 30px; height: 30px; display: grid; place-items: center; flex: none; border: 0; border-radius: 7px; color: var(--muted); background: transparent; }
+.workspace-tool-banner-title button:hover { color: var(--foreground); background: var(--surface-hover); }
+.workspace-empty-tools { position: absolute; z-index: 35; top: 10px; right: 10px; }
+.collapsed-tool-launcher {
+  position: relative;
+  z-index: 25;
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+}
+.collapsed-tool-launcher-controls {
+  position: relative;
+  z-index: 130;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+.workspace.inspector-open .collapsed-tool-launcher { z-index: 240; }
+/* 右栏打开后，两个固定控制移入面板图标条右端（同一控制语义），
+   隐藏悬浮/横幅中的重复入口，避免同屏出现两组相同按钮。 */
+.workspace.inspector-open .workspace-empty-tools { display: none; }
+.workspace.inspector-open .workspace-tool-banner .collapsed-tool-launcher { display: none; }
+/* 右栏打开后主工作区会变窄：压缩为图标/短标签，避免输入器底部互相重叠。 */
+.workspace.inspector-open .monolith-task-composer-footer {
+  gap: 4px;
+  padding-right: 10px;
+  padding-left: 10px;
+}
+.workspace.inspector-open .monolith-task-composer-left,
+.workspace.inspector-open .monolith-task-composer-right { gap: 4px; }
+.workspace.inspector-open .monolith-model-chip {
+  width: 32px;
+  min-width: 32px;
+  justify-content: center;
+  padding: 0;
+  overflow: hidden;
+  font-size: 0;
+}
+.workspace.inspector-open .monolith-scope-chip {
+  max-width: 68px;
+  padding-inline: 8px;
+}
+.workspace.inspector-open .monolith-folder-chip { display: none; }
+
+/* 右栏始终是工作区内的局部列，不覆盖标题栏、侧栏或底部 Dock。
+   同时中和 shell.css 中按 data-panel-type 区分的 min/max：
+   面板尺寸与当前功能标签无关，统一由下方网格列的 minmax 钳制。 */
+.workspace-main-row > .inspector-shell,
+.workspace-main-row > .inspector-shell[data-panel-type] {
+  position: relative;
+  inset: auto;
+  z-index: 1;
+  flex: none;
+  grid-column: 2;
+  width: auto;
+  max-width: none;
+  min-width: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.workspace-main-row > .inspector-backdrop { display: none !important; }
+.workspace-main-row > .inspector-shell .agent-inspector-panel,
+.workspace-main-row > .inspector-shell .tool-panel-tabs { background: transparent; }
+
+/* 最大化（shell.css .is-maximized 的语义）：上方 [data-panel-type] 常规列布局特异性
+   更高会将其中和，这里以更高特异性恢复固定覆盖层形态；覆盖层必须不透明。 */
+.workspace-main-row > .inspector-shell.is-maximized,
+.workspace-main-row > .inspector-shell.is-maximized[data-panel-type] {
+  position: fixed;
+  z-index: 130;
+  inset: var(--desktop-titlebar-height, 30px) 0 0 auto;
+  width: min(100vw, 1180px);
+  max-width: 100vw;
+  background: var(--background);
+  box-shadow: -18px 0 48px rgba(0, 0, 0, .18);
+}
+.workspace-main-row > .inspector-shell.is-maximized .agent-inspector-panel { background: var(--background); }
+
+/* 主区与右栏是同一列布局：右栏宽度变化时，Composer 所在左列同步收缩。
+   列宽下限与 store 的 INSPECTOR_MIN_WIDTH 一致，切换标签时尺寸完全一致。 */
+.workspace-main-row { display: grid; grid-template-columns: minmax(0, 1fr) 0; }
+.workspace.inspector-open .workspace-main-row {
+  grid-template-columns: minmax(0, 1fr) minmax(340px, min(var(--open-inspector-width, 440px), 62vw));
+}
+
+@media (max-width: 980px) {
+  .workspace-frame-with-tools { margin: 0; }
+}
+
+@media (max-width: 900px) {
+  .workspace.inspector-open .workspace-main-row { grid-template-columns: minmax(0, 1fr); }
+  .workspace-main-row > .inspector-backdrop {
+    position: absolute;
+    z-index: 50;
+    inset: 0;
+    display: block !important;
+    background: rgba(0, 0, 0, .12);
+  }
+  .workspace-main-row > .inspector-shell {
+    position: absolute;
+    z-index: 60;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: min(var(--open-inspector-width, 440px), calc(100% - 28px));
+    background: var(--background);
+    box-shadow: -12px 0 32px rgba(0, 0, 0, .12);
+  }
+  /* 窄屏浮层内面板需要不透明底，避免透出下层内容 */
+  .workspace-main-row > .inspector-shell .agent-inspector-panel { background: var(--background); }
+  .workspace.inspector-open .monolith-folder-chip { display: inline-flex; }
+  .workspace-empty-tools { top: 8px; right: 8px; }
+}
+
+

@@ -1,0 +1,715 @@
+/* Source Control feature page — changes list + pull-request panel.
+   Loaded after feature-pages.css / workspace-pages.css so these rules win. */
+
+.source-control-page.source-control-repo {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding-block: 0 24px;
+}
+
+.source-control-page.source-control-repo > .feature-page-header.scm-page-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 0;
+  margin: 0 auto 14px;
+  padding: var(--page-title-offset, 70px) 24px 0;
+  width: 100%;
+  max-width: none;
+}
+
+.source-control-page.source-control-repo .scm-page-header .feature-heading-copy h1 {
+  font-size: 18px;
+  letter-spacing: -.02em;
+}
+
+.source-control-page.source-control-repo .scm-page-header .feature-heading-copy p {
+  display: block;
+  margin: 2px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.source-control-page.source-control-repo .scm-view-switch {
+  flex: none;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface-soft);
+}
+
+.source-control-page.source-control-repo .scm-view-switch button {
+  min-height: 28px;
+  padding: 0 12px;
+  border-radius: 6px;
+  color: var(--muted);
+  background: transparent;
+  font-size: 12px;
+}
+
+.source-control-page.source-control-repo .scm-view-switch button.is-active {
+  color: var(--foreground);
+  background: var(--surface);
+}
+
+.source-control-page.source-control-repo .scm-view-switch button.is-active::after {
+  display: none;
+}
+
+.source-control-page.source-control-repo > .source-control-layout,
+.source-control-page.source-control-repo > .scm-empty-card {
+  flex: 1;
+  width: calc(100% - 48px);
+  max-width: none;
+  min-height: min(640px, calc(100vh - 160px));
+  margin: 0 auto;
+}
+
+.source-control-page.source-control-repo .source-control-layout {
+  display: grid;
+  grid-template-columns: 320px minmax(0, 1fr);
+  gap: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+.source-control-page.source-control-repo.is-pr .source-control-layout {
+  grid-template-columns: 340px minmax(0, 1fr);
+}
+
+.source-control-page.source-control-repo .scm-left-pane,
+.source-control-page.source-control-repo .scm-pr-list-pane {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  border-right: 1px solid var(--line);
+  background: color-mix(in srgb, var(--surface-soft) 55%, var(--surface));
+}
+
+.source-control-page.source-control-repo .scm-toolbar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--line);
+}
+
+.source-control-page.source-control-repo .scm-branch-button {
+  display: inline-flex;
+  min-width: 0;
+  max-width: 58%;
+  align-items: center;
+  gap: 5px;
+  height: 26px;
+  padding: 0 7px;
+  border-radius: 6px;
+  color: var(--foreground);
+  background: transparent;
+  font-size: 12px;
+}
+
+.source-control-page.source-control-repo .scm-branch-button:hover {
+  background: var(--surface-hover);
+}
+
+.source-control-page.source-control-repo .scm-branch-button strong {
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.source-control-page.source-control-repo .scm-sha {
+  flex: none;
+  color: var(--muted);
+  font: 11px ui-monospace, "Cascadia Code", Consolas, monospace;
+}
+
+.source-control-page.source-control-repo .scm-toolbar-spacer { flex: 1; }
+
+.source-control-page.source-control-repo .scm-icon-button {
+  width: 26px;
+  height: 26px;
+  display: grid;
+  flex: none;
+  place-items: center;
+  border-radius: 6px;
+  color: var(--muted);
+  background: transparent;
+}
+
+.source-control-page.source-control-repo .scm-icon-button:hover {
+  color: var(--foreground);
+  background: var(--surface-hover);
+}
+
+.source-control-page.source-control-repo .scm-icon-button:disabled {
+  opacity: .4;
+}
+
+.source-control-page.source-control-repo .scm-branch-menu {
+  display: flex;
+  flex-direction: column;
+  max-height: 220px;
+  overflow: auto;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.source-control-page.source-control-repo .scm-branch-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 30px;
+  padding: 0 10px;
+  color: var(--foreground);
+  background: transparent;
+  font-size: 12px;
+  text-align: left;
+}
+
+.source-control-page.source-control-repo .scm-branch-option:hover,
+.source-control-page.source-control-repo .scm-branch-option.is-current {
+  background: var(--surface-hover);
+}
+
+.source-control-page.source-control-repo .scm-branch-option small {
+  margin-left: auto;
+  color: var(--muted);
+  font: 11px ui-monospace, "Cascadia Code", Consolas, monospace;
+}
+
+.source-control-page.source-control-repo .scm-inline-error {
+  flex: none;
+  padding: 6px 10px;
+  color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 10%, transparent);
+  font-size: 11px;
+  line-height: 1.45;
+  white-space: pre-wrap;
+}
+
+.source-control-page.source-control-repo .scm-file-scroll {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  overflow: auto;
+}
+
+.source-control-page.source-control-repo .scm-file-group { flex: none; }
+
+.source-control-page.source-control-repo .scm-group-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 26px;
+  padding: 4px 10px 2px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.source-control-page.source-control-repo .scm-group-head strong {
+  color: var(--foreground);
+  font-weight: 600;
+}
+
+.source-control-page.source-control-repo .scm-group-head span {
+  color: var(--muted-2);
+}
+
+.source-control-page.source-control-repo .scm-group-head .scm-text-action {
+  margin-left: auto;
+}
+
+.source-control-page.source-control-repo .scm-file-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 28px;
+  padding: 0 6px 0 8px;
+}
+
+.source-control-page.source-control-repo .scm-file-row.is-selected,
+.source-control-page.source-control-repo .scm-file-row:hover {
+  background: var(--surface-hover);
+}
+
+.source-control-page.source-control-repo .scm-file-main {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  align-items: center;
+  gap: 7px;
+  height: 28px;
+  padding: 0;
+  color: inherit;
+  background: transparent;
+  text-align: left;
+}
+
+.source-control-page.source-control-repo .scm-status {
+  width: 14px;
+  flex: none;
+  font: 11px/1 ui-monospace, "Cascadia Code", Consolas, monospace;
+  font-weight: 700;
+  text-align: center;
+}
+
+.source-control-page.source-control-repo .scm-status.is-m { color: #c9a227; }
+.source-control-page.source-control-repo .scm-status.is-a { color: var(--success); }
+.source-control-page.source-control-repo .scm-status.is-d { color: var(--danger); }
+.source-control-page.source-control-repo .scm-status.is-r { color: #3b82f6; }
+.source-control-page.source-control-repo .scm-status.is-u { color: var(--muted); }
+
+.source-control-page.source-control-repo .scm-file-copy {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.source-control-page.source-control-repo .scm-file-copy strong {
+  overflow: hidden;
+  font-size: 12px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.source-control-page.source-control-repo .scm-file-copy small {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.source-control-page.source-control-repo .scm-file-actions {
+  display: flex;
+  flex: none;
+  gap: 2px;
+  opacity: 0;
+}
+
+.source-control-page.source-control-repo .scm-file-row:hover .scm-file-actions,
+.source-control-page.source-control-repo .scm-file-row:focus-within .scm-file-actions {
+  opacity: 1;
+}
+
+.source-control-page.source-control-repo .scm-text-action {
+  height: 22px;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 0 6px;
+  border-radius: 5px;
+  color: var(--muted);
+  background: transparent;
+  font-size: 11px;
+}
+
+.source-control-page.source-control-repo .scm-text-action:hover {
+  color: var(--foreground);
+  background: var(--surface);
+}
+
+.source-control-page.source-control-repo .scm-text-action.is-danger { color: var(--danger); }
+.source-control-page.source-control-repo .scm-text-action:disabled { opacity: .4; }
+
+.source-control-page.source-control-repo .scm-history-toggle {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 28px;
+  margin-top: 6px;
+  padding: 0 10px;
+  color: var(--muted);
+  background: transparent;
+  font-size: 11px;
+  text-align: left;
+}
+
+.source-control-page.source-control-repo .scm-history-toggle:hover {
+  color: var(--foreground);
+  background: var(--surface-hover);
+}
+
+.source-control-page.source-control-repo .scm-history-list {
+  padding: 0 0 8px;
+}
+
+.source-control-page.source-control-repo .scm-history-row {
+  display: flex;
+  gap: 7px;
+  padding: 6px 10px;
+  color: var(--foreground);
+  font-size: 12px;
+}
+
+.source-control-page.source-control-repo .scm-history-row span {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+}
+
+.source-control-page.source-control-repo .scm-history-row strong {
+  overflow: hidden;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.source-control-page.source-control-repo .scm-history-row small {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.source-control-page.source-control-repo .scm-commit-box {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px 10px 10px;
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.source-control-page.source-control-repo .scm-commit-box textarea {
+  min-height: 64px;
+  resize: vertical;
+  padding: 7px 8px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  color: var(--foreground);
+  background: var(--surface-soft);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.source-control-page.source-control-repo .scm-commit-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.source-control-page.source-control-repo .scm-commit-button {
+  height: 28px;
+  padding: 0 10px;
+  font-size: 12px;
+}
+
+.source-control-page.source-control-repo .scm-muted {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.source-control-page.source-control-repo .scm-diff-pane {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  padding: 0;
+  background: var(--surface);
+}
+
+.source-control-page.source-control-repo .scm-diff-pane .diff-pane-header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.source-control-page.source-control-repo .scm-diff-pane .diff-pane-header h2 {
+  margin: 0;
+  overflow: hidden;
+  font-size: 12px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.source-control-page.source-control-repo .scm-diff-empty,
+.source-control-page.source-control-repo .scm-pr-empty,
+.source-control-page.source-control-repo .scm-clean {
+  display: grid;
+  flex: 1;
+  place-content: center;
+  gap: 4px;
+  padding: 24px;
+  color: var(--muted);
+  font-size: 12px;
+  text-align: center;
+}
+
+.source-control-page.source-control-repo .scm-clean strong {
+  color: var(--foreground);
+  font-size: 13px;
+}
+
+.source-control-page.source-control-repo .scm-diff-hunks {
+  min-height: 0;
+  flex: 1;
+  overflow: auto;
+}
+
+.source-control-page.source-control-repo .scm-diff-truncated {
+  padding: 6px 10px;
+  color: var(--muted);
+  background: var(--surface-soft);
+  font-size: 11px;
+}
+
+.source-control-page.source-control-repo .scm-diff-hunk { margin: 0; }
+
+.source-control-page.source-control-repo .scm-diff-hunk-head {
+  padding: 4px 10px;
+  color: var(--muted);
+  background: var(--surface-soft);
+  font: 11px ui-monospace, "Cascadia Code", Consolas, monospace;
+}
+
+.source-control-page.source-control-repo .scm-diff-line {
+  margin: 0;
+  padding: 0 10px;
+  overflow: hidden;
+  color: var(--muted);
+  font: 12.5px/1.55 ui-monospace, "Cascadia Code", Consolas, monospace;
+  text-overflow: ellipsis;
+  white-space: pre;
+}
+
+.source-control-page.source-control-repo .scm-diff-line.is-add {
+  color: var(--success);
+  background: color-mix(in srgb, var(--success) 12%, transparent);
+}
+
+.source-control-page.source-control-repo .scm-diff-line.is-del {
+  color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 12%, transparent);
+}
+
+.source-control-page.source-control-repo .scm-diff-line.is-meta { color: var(--muted-2); }
+
+.source-control-page.source-control-repo .scm-spinner-block {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 80px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.source-control-page.source-control-repo .spin {
+  animation: scm-spin .8s linear infinite;
+}
+
+@keyframes scm-spin {
+  to { transform: rotate(360deg); }
+}
+
+.source-control-page.source-control-repo .scm-pr-tabs {
+  gap: 2px;
+  padding: 8px 10px 4px;
+  border-bottom: 0;
+}
+
+.source-control-page.source-control-repo .scm-pr-tabs button {
+  min-height: 26px;
+  padding: 0 10px;
+  border-radius: 6px;
+  color: var(--muted);
+  background: transparent;
+  font-size: 12px;
+}
+
+.source-control-page.source-control-repo .scm-pr-tabs button.is-active {
+  color: var(--foreground);
+  background: var(--surface-hover);
+}
+
+.source-control-page.source-control-repo .scm-pr-tabs button.is-active::after {
+  display: none;
+}
+
+.source-control-page.source-control-repo .scm-pr-search-row {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px 8px;
+}
+
+.source-control-page.source-control-repo .scm-pr-search {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 8px;
+  border-radius: 7px;
+  color: var(--muted);
+  background: var(--surface);
+}
+
+.source-control-page.source-control-repo .scm-pr-search input {
+  min-width: 0;
+  flex: 1;
+  border: 0;
+  color: var(--foreground);
+  background: transparent;
+  font-size: 12px;
+  outline: none;
+}
+
+.source-control-page.source-control-repo .scm-pr-list {
+  min-height: 0;
+  flex: 1;
+  overflow: auto;
+}
+
+.source-control-page.source-control-repo .scm-pr-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 12px;
+  color: var(--foreground);
+  background: transparent;
+  text-align: left;
+}
+
+.source-control-page.source-control-repo .scm-pr-row:hover,
+.source-control-page.source-control-repo .scm-pr-row.is-selected {
+  background: var(--surface-hover);
+}
+
+.source-control-page.source-control-repo .scm-pr-dot {
+  width: 8px;
+  height: 8px;
+  flex: none;
+  margin-top: 5px;
+  border-radius: 99px;
+  background: var(--success);
+}
+
+.source-control-page.source-control-repo .scm-pr-dot.is-draft { background: var(--muted); }
+.source-control-page.source-control-repo .scm-pr-dot.is-merged { background: #a855f7; }
+.source-control-page.source-control-repo .scm-pr-dot.is-closed { background: var(--danger); }
+
+.source-control-page.source-control-repo .scm-pr-copy {
+  display: grid;
+  min-width: 0;
+  gap: 3px;
+}
+
+.source-control-page.source-control-repo .scm-pr-copy strong {
+  font-size: 13px;
+  font-weight: 550;
+}
+
+.source-control-page.source-control-repo .scm-pr-number {
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.source-control-page.source-control-repo .scm-pr-copy small {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.source-control-page.source-control-repo .scm-pr-detail {
+  min-width: 0;
+  overflow: auto;
+  background: var(--surface);
+}
+
+.source-control-page.source-control-repo .scm-pr-article {
+  display: grid;
+  gap: 14px;
+  padding: 18px 20px;
+}
+
+.source-control-page.source-control-repo .scm-pr-detail-head h2 {
+  margin: 0 0 8px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.source-control-page.source-control-repo .scm-pr-meta,
+.source-control-page.source-control-repo .scm-pr-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  margin-bottom: 8px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.source-control-page.source-control-repo .scm-pr-badge {
+  padding: 1px 7px;
+  border-radius: 99px;
+  color: var(--foreground);
+  background: var(--surface-soft);
+  font-size: 11px;
+}
+
+.source-control-page.source-control-repo .scm-pr-badge.is-open { color: var(--success); }
+.source-control-page.source-control-repo .scm-pr-badge.is-draft { color: var(--muted); }
+.source-control-page.source-control-repo .scm-pr-badge.is-merged { color: #a855f7; }
+.source-control-page.source-control-repo .scm-pr-badge.is-closed { color: var(--danger); }
+
+.source-control-page.source-control-repo .scm-pr-stats .is-add { color: var(--success); }
+.source-control-page.source-control-repo .scm-pr-stats .is-del { color: var(--danger); }
+
+.source-control-page.source-control-repo .scm-pr-body {
+  margin: 0;
+  color: var(--foreground);
+  font-size: 13px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+}
+
+.source-control-page.source-control-repo .scm-empty-card {
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+.source-control-page.source-control-repo .scm-discard-dialog { font-size: 13px; }
+
+@media (max-width: 900px) {
+  .source-control-page.source-control-repo .source-control-layout,
+  .source-control-page.source-control-repo.is-pr .source-control-layout {
+    grid-template-columns: 1fr;
+  }
+  .source-control-page.source-control-repo .scm-left-pane,
+  .source-control-page.source-control-repo .scm-pr-list-pane {
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+}

@@ -1,0 +1,83 @@
+:root { --desktop-titlebar-height: 30px; }
+html[data-monolith-signed-in="true"] { --desktop-titlebar-height: 30px; }
+
+.desktop-titlebar {
+  min-height: 30px;
+  height: 30px;
+  padding-left: 6px;
+  border-bottom: 1px solid var(--line);
+  background: transparent;
+}
+html[data-monolith-signed-in="true"] .desktop-titlebar {
+  height: 30px;
+  padding-left: 6px;
+}
+html[data-monolith-signed-in="true"] .desktop-main-window-actions { height: 30px; }
+html[data-monolith-signed-in="true"] .desktop-main-window-actions button { width: 44px; height: 30px; }
+
+.desktop-window-actions button { width: 44px; height: 30px; }
+.desktop-titlebar-menu .topbar { padding-left: 6px; padding-right: 154px; }
+.desktop-titlebar-menu .topbar-icon { width: 24px; height: 24px; }
+.desktop-build-hash {
+  position: absolute;
+  right: 150px;
+  top: 0;
+  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  color: var(--muted-2);
+  font: 11px/1 ui-monospace, "Cascadia Code", Consolas, monospace;
+  pointer-events: none;
+  opacity: .78;
+}
+
+/* 懒加载 chunk 的紧凑加载态（LazyEditorWorkbench / LazyTerminalView 等） */
+.chunk-fallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  min-height: 48px;
+  color: var(--muted-2);
+}
+
+/* 右栏尺寸与功能标签无关（§3.7 参考稿）：不再按 data-panel-type 区分 min/max，
+   统一钳制在 store 的 INSPECTOR_MIN/MAX_WIDTH，切换标签时面板尺寸完全一致。 */
+.inspector-shell {
+  min-width: 340px;
+  max-width: none;
+  border-left-color: var(--line);
+  box-shadow: none;
+}
+.inspector-shell.is-maximized {
+  position: fixed;
+  z-index: 130;
+  inset: var(--desktop-titlebar-height) 0 0 auto;
+  width: min(100vw, 1180px);
+  max-width: 100vw;
+  box-shadow: -18px 0 48px rgba(0, 0, 0, .18);
+}
+.inspector-shell.is-maximized .inspector-resizer { display: none; }
+
+.bottom-dock-shell {
+  position: relative;
+  min-height: 30px;
+  border-top: 1px solid var(--line);
+  /* 底栏与主区/右栏共享同一画布（§3.1），贴合处只有一条分隔线。
+     不做 height 过渡：高度由拖拽 rAF 直接写入，过渡会导致拖拽跟手性跳动；
+     关闭时组件整体卸载，不需要收起动画。 */
+  background: var(--background);
+}
+.bottom-dock { background: transparent; }
+
+@media (max-width: 980px) {
+  .inspector-backdrop { position: fixed; z-index: 119; inset: var(--desktop-titlebar-height) 0 0; display: block; border: 0; background: rgba(0, 0, 0, .18); backdrop-filter: blur(2px); }
+  /* 窄屏浮层同样使用统一宽度，不按面板类型区分。 */
+  .inspector-shell { position: fixed; z-index: 120; top: var(--desktop-titlebar-height); right: 0; bottom: 0; width: min(var(--inspector-width, 380px), calc(100vw - 24px)); max-width: calc(100vw - 24px); min-width: 0; box-shadow: -14px 0 36px rgba(0, 0, 0, .18); }
+}
+@media (max-width: 640px) {
+  .desktop-build-hash { display: none; }
+  .desktop-titlebar-menu .topbar { padding-right: 112px; }
+}
+
+

@@ -1,0 +1,23 @@
+[package]
+name = "monolith-tools"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+monolith-domain.workspace = true
+monolith-protocol.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+uuid.workspace = true
+chrono.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+anyhow.workspace = true
+tokio.workspace = true
+async-trait = "0.1"
+regex = "1"
+# rmcp（官方 MCP Rust SDK）：仅客户端 + stdio / streamable HTTP 两种 transport。
+# TLS 用 reqwest-native-tls（Windows SChannel），避免 aws-lc-sys 对 CMake/NASM 的构建依赖。
+rmcp = { version = "3.1.2", default-features = false, features = ["client", "transport-child-process", "transport-streamable-http-client-reqwest", "reqwest-native-tls", "which-command"] }
+# http 头类型（HeaderName/HeaderValue）供 streamable HTTP 自定义 headers 使用
+http = "1"

@@ -1,0 +1,19 @@
+[package]
+name = "monolith-provider"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+monolith-domain.workspace = true
+monolith-protocol.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+uuid.workspace = true
+chrono.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+anyhow.workspace = true
+tokio.workspace = true
+tokio-util.workspace = true
+async-trait = "0.1"
+reqwest.workspace = true

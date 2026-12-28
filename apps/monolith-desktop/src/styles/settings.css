@@ -1,0 +1,351 @@
+/* 设置大模态改版：13/12/11 字号、~44px 行高、24px 分组间距。
+   覆盖 workspace-pages.css 里更松的行高，不改 feature-pages.css。 */
+
+.settings-modal-window .settings-form-stack {
+  width: min(100%, 720px);
+  gap: 0;
+}
+
+/* 内容区页标题：与 --page-title-offset 对齐，无副标题行 */
+.settings-modal-window .settings-content-title {
+  margin: 0 0 22px;
+  font-size: 15px;
+  font-weight: 650;
+  line-height: 1.3;
+  letter-spacing: 0;
+}
+
+.settings-modal-window .settings-content-scroll {
+  padding-top: var(--page-title-offset, 70px);
+}
+
+/* 技能/整合也走同一内容内边距；页内 h1 隐藏，动作钮提到与「通用」同高的标题行 */
+.settings-modal-window .settings-content-scroll.is-feature-page {
+  position: relative;
+  overflow-y: auto;
+  padding: var(--page-title-offset, 70px) 56px 42px 28px;
+}
+
+.settings-modal-window .settings-content-scroll.is-feature-page > .feature-page {
+  height: auto;
+  min-height: 0;
+  overflow: visible;
+}
+
+.settings-modal-window .feature-page .feature-heading-copy {
+  display: none;
+}
+
+.settings-modal-window .feature-page .feature-page-header {
+  position: absolute;
+  top: var(--page-title-offset, 70px);
+  right: 56px;
+  left: 28px;
+  z-index: 3;
+  width: auto;
+  max-width: none;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  justify-content: flex-end;
+}
+
+.settings-modal-window .feature-page .feature-page-header:not(:has(.feature-header-actions button)) {
+  display: none;
+}
+
+.settings-modal-window .feature-page .feature-page-content {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+
+.settings-modal-window .integrations-page .management-page-header {
+  position: absolute;
+  top: var(--page-title-offset, 70px);
+  right: 56px;
+  left: 28px;
+  z-index: 3;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  justify-content: flex-end;
+}
+
+.settings-modal-window .settings-content-scroll.is-feature-page .settings-content-title {
+  padding-right: 160px;
+}
+
+.settings-modal-window .feature-page .feature-empty,
+.settings-modal-window .integrations-page .integrations-mcp-card,
+.settings-modal-window .integrations-page .management-page-panel,
+.settings-modal-window .integrations-page .mcp-empty-state {
+  min-height: 0;
+}
+
+.settings-modal-window .feature-settings-main-head p {
+  display: block;
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.settings-modal-window .settings-group-head + .setting-row,
+.settings-modal-window .settings-group-head + .settings-grouped-card,
+.settings-modal-window .settings-group-head + .settings-stat-grid {
+  margin-top: 4px;
+}
+
+.settings-modal-window .setting-row + .settings-group-head,
+.settings-modal-window .settings-grouped-card + .settings-group-head,
+.settings-modal-window .settings-stat-grid + .settings-group-head,
+.settings-modal-window .settings-shortcut-section + .settings-shortcut-section {
+  margin-top: 24px;
+}
+
+.settings-group-head {
+  margin: 0;
+}
+
+/* 分组标题：正文色小标题，不再用全大写弱色（避免与行标题形成双层灰字） */
+.settings-group-label {
+  margin: 0;
+  color: var(--foreground);
+  font-size: 13.5px;
+  font-weight: 650;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.settings-group-copy {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+/* 行间细分隔线，单行 ~44px */
+.settings-modal-window .setting-row,
+.settings-modal-window .log-setting-row {
+  min-height: 44px;
+  padding: 8px 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
+}
+
+.settings-modal-window .setting-row:last-child,
+.settings-modal-window .log-setting-row:last-child,
+.settings-modal-window .settings-grouped-card .setting-row {
+  border-bottom: 0;
+}
+
+.settings-modal-window .settings-grouped-card .setting-row:not(:last-child) {
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 55%, transparent);
+}
+
+.settings-modal-window .setting-row strong,
+.settings-modal-window .log-setting-row strong {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.settings-modal-window .setting-row span,
+.settings-modal-window .log-setting-row span {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.settings-modal-window .feature-section-card {
+  padding: 0 0 8px;
+  border-bottom: 0;
+}
+
+.settings-modal-window .feature-section-card + .feature-section-card {
+  margin-top: 24px;
+  padding-top: 0;
+}
+
+.settings-modal-window .feature-section-heading {
+  margin-bottom: 8px;
+}
+
+.settings-modal-window .feature-section-heading h2 {
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--muted-2);
+}
+
+.settings-modal-window .feature-section-heading p {
+  font-size: 12px;
+}
+
+.settings-grouped-card {
+  padding: 4px 14px 10px;
+  border: 1px solid color-mix(in srgb, var(--line) 80%, transparent);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--surface-soft) 80%, var(--surface));
+}
+
+.settings-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 8px 0 12px;
+}
+
+.settings-stat-card {
+  min-height: 72px;
+  display: grid;
+  align-content: center;
+  gap: 6px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--surface-soft) 80%, var(--surface));
+}
+
+.settings-stat-card span {
+  color: var(--muted-2);
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+
+.settings-stat-card strong {
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.3;
+}
+
+.settings-stat-card strong.is-muted {
+  color: var(--muted-2);
+  font-weight: 550;
+}
+
+.settings-accent-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  max-width: 360px;
+}
+
+.settings-accent-swatch {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--foreground) 12%, transparent);
+}
+
+.settings-accent-swatch.is-active {
+  box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--foreground);
+}
+.settings-accent-swatch-custom {
+  display: block;
+  position: relative;
+  overflow: hidden;
+  background: conic-gradient(
+    #ef4444,
+    #f59e0b,
+    #22c55e,
+    #14b8a6,
+    #2563eb,
+    #7c3aed,
+    #ec4899,
+    #ef4444
+  );
+  cursor: pointer;
+}
+.settings-accent-swatch-custom::after {
+  position: absolute;
+  inset: 7px;
+  border-radius: 50%;
+  background: var(--surface);
+  content: "";
+  pointer-events: none;
+}
+.settings-accent-swatch-custom input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.settings-about-hero {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  margin: 4px 0 24px;
+  padding: 22px 16px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--surface-soft) 80%, var(--surface));
+  text-align: center;
+}
+
+.settings-about-hero img {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+}
+
+.settings-about-hero strong {
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.settings-about-hero span {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.settings-shortcut-row {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 8px 0;
+  font-size: 13px;
+}
+
+.settings-shortcut-row kbd {
+  color: var(--muted);
+  font: 11px/1 ui-monospace, "Cascadia Code", Consolas, monospace;
+  white-space: nowrap;
+}
+
+.settings-nav-group-label {
+  font-size: 11px;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
+.settings-modal-window .settings-nav-group + .settings-nav-group {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.settings-modal-window .feature-text-button.is-danger {
+  color: var(--danger);
+}
+
+.settings-modal-window .feature-text-button.is-danger:hover:not(:disabled) {
+  color: color-mix(in srgb, var(--danger) 82%, var(--foreground));
+}
+
+@media (max-width: 720px) {
+  .settings-stat-grid {
+    grid-template-columns: 1fr;
+  }
+}

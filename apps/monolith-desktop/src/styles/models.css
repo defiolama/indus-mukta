@@ -1,0 +1,106 @@
+.models-catalog-page { container-type: inline-size; width: 100%; max-width: none; padding: 36px clamp(32px, 4vw, 68px) 56px; }
+.models-catalog-page .models-catalog-head { padding-bottom: 14px; }
+.models-catalog-page .models-catalog-head h1 { font-size: 21px; }
+.models-catalog-page .models-catalog-tabs { height: 48px; gap: 24px; }
+.models-catalog-page .models-catalog-tabs button { font-size: 13px; }
+.models-catalog-page .models-catalog-content { padding-top: 16px; }
+.models-catalog-page .models-catalog-filters { margin-bottom: 16px; }
+.models-catalog-page .models-card-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.models-catalog-page .model-catalog-card { min-height: 136px; padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--surface); transition: border-color .14s ease, box-shadow .14s ease; }
+.models-catalog-page .model-catalog-card:hover { transform: none; }
+.models-catalog-page .model-card-top { gap: 8px; }
+.models-catalog-page .model-card-top strong { font-size: 14px; }
+.models-catalog-page .model-glyph { width: 30px; height: 30px; border-radius: var(--radius-small); }
+/* 品牌字母兜底：徽标档 11px（本页 30px 图标盒可容纳；小盒场景由各包装器自行覆盖） */
+.model-brand-icon { display: inline-grid; place-items: center; width: 100%; height: 100%; color: currentColor; font-size: 11px; font-weight: 750; letter-spacing: -.04em; }
+.model-brand-icon-image { width: 21px; height: 21px; display: block; object-fit: contain; }
+/* ModelIcon 内联品牌字形：独立使用时同 21px；在 .composer-brand-icon /
+   .model-config-brand-icon 等定尺寸包装器内由其 `svg { width/height: 100% }` 覆盖。 */
+.model-brand-icon-svg { width: 21px; height: 21px; display: block; }
+.models-catalog-page .model-install-button,
+.models-catalog-page .model-menu-trigger { height: 30px; font-size: 13px; }
+.models-catalog-page .model-catalog-card p { min-height: 36px; margin: 12px 0 14px; font-size: 12px; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.models-catalog-notice { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: -2px 0 16px; padding: 9px 10px; border: 1px solid var(--line); border-radius: var(--radius-control); color: var(--muted); background: var(--surface-soft); font-size: 12px; }
+.models-catalog-notice button { height: 28px; flex: none; padding: 0 9px; border: 1px solid var(--line-strong); border-radius: var(--radius-control); color: var(--foreground); background: var(--surface); font-size: 13px; }
+.models-catalog-notice button:hover { background: var(--surface-hover); }
+.model-card-meta { min-height: 16px; color: var(--muted-2); font-size: 12px; }
+.model-state-label { margin-left: auto; color: var(--muted-2); font-size: 12px; }
+.model-detail-backdrop { position: fixed; z-index: 150; inset: var(--desktop-titlebar-height) 0 0; display: grid; place-items: center; padding: 24px; background: rgba(0, 0, 0, .18); backdrop-filter: blur(2px); }
+.model-detail-dialog { width: min(480px, 100%); padding: 16px; border: 1px solid var(--line); border-radius: var(--radius-panel); background: var(--surface); box-shadow: var(--shadow-popover); }
+.model-detail-head { display: flex; align-items: flex-start; gap: 10px; }
+.model-detail-head > div:nth-child(2) { min-width: 0; flex: 1; }
+.model-detail-head h2 { margin: 0; font-size: 15px; }
+.model-detail-head p { margin: 4px 0 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
+.model-detail-head > button { width: 28px; height: 28px; border: 0; border-radius: var(--radius-small); color: var(--muted); background: transparent; font-size: 20px; line-height: 1; }
+.model-detail-head > button:hover { color: var(--foreground); background: var(--surface-hover); }
+.model-detail-grid { display: grid; grid-template-columns: 1fr auto; gap: 8px 16px; margin-top: 18px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 12px; }
+.model-detail-grid span { color: var(--muted); }
+.model-detail-grid strong { color: var(--foreground); font-weight: 600; }
+.models-catalog-page .model-card-actions { gap: 0; }
+.models-catalog-page .model-card-actions::before { display: none; }
+.models-catalog-page .model-install-button,
+.models-catalog-page .model-menu-trigger { position: relative; z-index: 1; border-color: transparent; }
+.models-catalog-page .model-install-button { padding-inline: 10px; border-radius: var(--radius-control) 0 0 var(--radius-control); border-right: 0; }
+.models-catalog-page .model-menu-trigger { width: 28px; border-radius: 0 var(--radius-control) var(--radius-control) 0; }
+
+@container (min-width: 720px) {
+  .models-catalog-page .models-card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+/* The page's container excludes the 32px gutters on both sides; 1000px
+   corresponds to the wide-workspace state after the sidebar is accounted for. */
+@container (min-width: 1000px) {
+  .models-catalog-page .models-card-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 720px) {
+  .models-catalog-page { padding: 18px 14px 30px; }
+}
+
+/* Custom model management: protocol-first, keyboard reachable and dense on small windows. */
+.models-management-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.models-management-caption { margin-top: 4px; color: var(--muted-2); font-size: 12px; }
+.models-protocol-tabs { display: flex; align-items: center; gap: 6px; border-bottom: 1px solid var(--line); }
+.models-protocol-tabs button { min-height: 34px; padding: 0 13px; border: 0; border-bottom: 2px solid transparent; color: var(--muted); background: transparent; font-size: 13px; }
+.models-protocol-tabs button:hover { color: var(--foreground); background: var(--surface-soft); }
+.models-protocol-tabs button:focus-visible { outline: 2px solid var(--ring); outline-offset: -2px; }
+.models-protocol-tabs button.active { border-bottom-color: var(--primary); color: var(--foreground); font-weight: 650; }
+.models-management-toolbar { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.models-search-field { display: flex; align-items: center; gap: 8px; min-width: min(360px, 100%); height: 32px; padding: 0 10px; border: 1px solid var(--line); border-radius: var(--radius-control); color: var(--muted); background: var(--surface); }
+.models-search-field:focus-within { border-color: var(--ring); box-shadow: 0 0 0 2px color-mix(in srgb, var(--ring) 18%, transparent); }
+.models-search-field input { min-width: 0; width: 100%; border: 0; outline: 0; color: var(--foreground); background: transparent; font-size: 12px; }
+.models-enabled-filter { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 12px; white-space: nowrap; }
+.models-result-count { margin-left: auto; color: var(--muted-2); font-size: 12px; white-space: nowrap; }
+.models-management-empty { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 132px; padding: 18px; border: 1px dashed var(--line-strong); border-radius: var(--radius-card); color: var(--muted); background: var(--surface-soft); font-size: 12px; }
+.models-management-empty strong { display: block; color: var(--foreground); font-size: 13px; }
+.models-management-empty p { margin-top: 3px; font-size: 12px; }
+.models-management-empty button { margin-left: 8px; }
+.models-management-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(248px, 1fr)); gap: 12px; }
+.managed-model-card { min-width: 0; padding: 13px; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--surface); box-shadow: var(--shadow-control); transition: border-color .14s ease, box-shadow .14s ease, opacity .14s ease; }
+.managed-model-card:hover, .managed-model-card:focus-visible { border-color: var(--line-strong); box-shadow: var(--shadow-popover); outline: 0; }
+.managed-model-card:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--ring) 55%, transparent); }
+.managed-model-card.is-disabled { opacity: .72; }
+.managed-model-card-head { display: flex; align-items: center; gap: 9px; min-width: 0; }
+.managed-model-card-head h3 { color: var(--foreground); font-size: 13px; font-weight: 650; }
+/* 模型标识为等宽字体：次级档 12px 低半档 = 11.5px */
+.managed-model-card-head p { margin-top: 2px; color: var(--muted); font-family: "JetBrains Mono", monospace; font-size: 11.5px; }
+.managed-model-card .model-glyph { display: grid; width: 30px; height: 30px; flex: none; place-items: center; border: 1px solid var(--line-strong); border-radius: var(--radius-small); color: var(--muted); background: var(--surface-soft); }
+.managed-model-card .model-default-badge { display: inline-flex; align-items: center; gap: 3px; flex: none; margin-left: auto; }
+.managed-model-card-meta { display: flex; flex-wrap: wrap; gap: 5px 10px; margin-top: 12px; color: var(--muted); font-size: 12px; }
+.managed-model-card-meta span + span { padding-left: 10px; border-left: 1px solid var(--line); }
+.managed-model-card-status { display: flex; align-items: center; gap: 7px; min-height: 27px; margin-top: 10px; }
+.managed-model-card-actions { display: flex; justify-content: flex-end; gap: 2px; margin-top: 7px; padding-top: 7px; border-top: 1px solid var(--line); }
+.managed-model-error { margin-top: 7px; color: var(--danger); font-size: 12px; line-height: 1.4; }
+.managed-model-edit { margin-top: 11px; padding-top: 11px; border-top: 1px solid var(--line); }
+.managed-model-edit-actions { display: flex; justify-content: flex-end; gap: 7px; margin-top: 10px; }
+.models-provider-management { display: grid; gap: 12px; margin-top: 7px; padding-top: 17px; border-top: 1px solid var(--line); }
+.models-provider-management-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.models-provider-management-head h3 { font-size: 13px; font-weight: 650; }
+.models-provider-management-head p { margin-top: 3px; color: var(--muted); font-size: 12px; }
+
+@media (max-width: 620px) {
+  .models-management-head, .models-management-toolbar { align-items: stretch; flex-direction: column; }
+  .models-management-head .zbtn { align-self: flex-start; }
+  .models-search-field { width: 100%; min-width: 0; }
+  .models-result-count { margin-left: 0; }
+  .models-management-empty { align-items: flex-start; flex-wrap: wrap; }
+  .models-management-empty button { margin-left: 32px; }
+}

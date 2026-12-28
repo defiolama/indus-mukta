@@ -1,0 +1,408 @@
+.sidebar-shell {
+  position: relative;
+  z-index: 40;
+  background: var(--background);
+  /* 折叠/展开动画（原 framer-motion 参数）；拖拽调宽时由 SidebarResizer 临时禁用 */
+  transition: width 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* 注意：设置大模态（.settings-modal-backdrop，z-index:180）打开时必须完整
+   覆盖侧栏（除标题栏外的整个工作区）。不要为「模态打开时侧栏可点」而抬升
+   .sidebar-shell 的 z-index——那会让侧栏浮在模态之上、挡住模态左缘；点击
+   遮罩关闭模态后再操作侧栏才是预期交互（回归测试：settings-modal-layering）。 */
+
+.sidebar {
+  width: var(--sidebar-width, 272px);
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 8px 10px 6px;
+  border: 0;
+  border-right: 1px solid var(--line);
+  border-radius: 0;
+  background: var(--background);
+  box-shadow: none;
+}
+
+.brand-row { height: 36px; gap: 9px; padding-inline: 8px; }
+.brand-mark { width: 27px; height: 27px; border-radius: 0; background: transparent; }
+.brand-mark img { width: 27px; height: 27px; filter: none; }
+.brand-word { font-family: "Bahamas Bold", "Satoshi", sans-serif; font-size: 17px; letter-spacing: .018em; }
+.brand-flight { animation: none; }
+
+/* 顶部固定段：品牌 + 模式切换（flex: none，窄高度下不滚出可视区） */
+.sidebar-fixed-head { flex: none; padding-bottom: 6px; background: var(--background); }
+.sidebar-mode-row { margin-top: 4px; }
+.sidebar-menu-kbd {
+  padding: 1px 5px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  color: var(--muted-2);
+  background: var(--surface-soft);
+  font: 11px/1.4 ui-monospace, Consolas, monospace;
+}
+
+.mode-tab {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  min-height: 36px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 3px;
+  padding: 3px;
+  overflow: hidden;
+  border: 0 !important;
+  border-radius: 9px;
+  background: var(--surface-soft);
+}
+/* 激活段滑块：absolute 胶囊，切换只动 transform（合成器属性，不触发布局）。
+   宽度 = (容器 - 两侧 padding 3px*2 - 列间 gap 3px) / 2；
+   translateX 按自身宽度取百分比，+3px 补列间 gap，恰好落到第二段。 */
+.mode-tab-indicator {
+  display: block;
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: calc((100% - 9px) / 2);
+  height: calc(100% - 6px);
+  border: 0;
+  border-radius: 7px;
+  background: var(--surface);
+  box-shadow: 0 1px 2px rgba(15, 15, 20, .06);
+  pointer-events: none;
+  transform: translateX(0);
+  transition: transform .2s cubic-bezier(0.4, 0, 0.2, 1);
+  will-change: transform;
+}
+.mode-tab[data-mode="dev"] .mode-tab-indicator { transform: translateX(calc(100% + 3px)); }
+.mode-tab-button[aria-selected="true"] { border: 0 !important; background: transparent !important; }
+/* 键盘焦点用内缩描边：外扩 outline 会被 .mode-tab 的 overflow:hidden 裁切 */
+.mode-tab-button:focus-visible { outline: 2px solid var(--ring); outline-offset: -2px; box-shadow: none; }
+.mode-tab-button {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+  min-height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 8px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 7px;
+  color: var(--muted);
+  background: transparent;
+  font-size: 12px;
+  font-weight: 560;
+  transition: color .2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.mode-tab-button.is-active { color: var(--foreground); }
+@media (prefers-reduced-motion: reduce) {
+  .mode-tab-indicator,
+  .mode-tab-button { transition: none; }
+}
+.mode-tab-button > span { min-width: 0; flex: none; }
+.mode-tab-button > span:last-child { overflow: visible; text-overflow: clip; white-space: nowrap; }
+.mode-tab-button:hover { color: var(--foreground); }
+
+.sidebar-new-task {
+  width: 100%;
+  min-height: 32px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 0;
+  padding: 0 9px;
+  border: 0;
+  border-radius: 7px;
+  color: var(--muted);
+  background: transparent;
+  font-size: 13.5px;
+  font-weight: 560;
+  text-align: left;
+}
+.sidebar-new-task:hover { color: var(--foreground); background: var(--surface-hover); }
+.sidebar-new-task-icon {
+  width: 20px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  border-radius: 50%;
+  color: var(--muted);
+  background: color-mix(in srgb, var(--foreground) 9%, transparent);
+}
+.sidebar-new-task:hover .sidebar-new-task-icon { color: var(--foreground); }
+.sidebar-new-task > span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* 导航行统一 32px；分组间距 8px；图标无常驻边框，hover 才有轻背景 */
+.sidebar-feature-list { display: grid; gap: 1px; margin-top: 8px; }
+.sidebar-feature-nav { margin-top: 8px; }
+.sidebar-feature-entry {
+  min-width: 0;
+  min-height: 32px;
+  display: flex;
+  align-items: center;
+  border-radius: 7px;
+  color: var(--muted);
+}
+.sidebar-feature-entry:hover,
+.sidebar-feature-entry.is-active { color: var(--foreground); background: var(--surface-soft); }
+.sidebar-feature-main {
+  min-width: 0;
+  min-height: 32px;
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 9px;
+  padding: 0 9px;
+  border: 0;
+  color: inherit;
+  background: transparent;
+  font-size: 13.5px;
+  font-weight: 550;
+  text-align: left;
+}
+.sidebar-feature-main svg { flex: none; }
+.sidebar-feature-main span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sidebar-feature-actions {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 1px;
+  padding-right: 4px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .12s ease;
+}
+.sidebar-feature-entry:hover .sidebar-feature-actions,
+.sidebar-feature-entry:focus-within .sidebar-feature-actions { opacity: 1; pointer-events: auto; }
+.sidebar-feature-entry .sidebar-section-action:hover { background: var(--surface-hover); }
+.sidebar-customize-entry {
+  width: 100%;
+  min-height: 34px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 4px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 7px;
+  color: var(--muted);
+  background: transparent;
+  font-size: 13px;
+  text-align: left;
+}
+.sidebar-customize-entry:hover,
+.sidebar-customize-entry.is-active { color: var(--foreground); background: var(--surface-soft); }
+.sidebar-customize-entry svg { flex: none; }
+.side-nav { gap: 1px; margin-top: 8px; }
+.side-nav .side-nav-item { min-height: 34px; padding: 0 10px; border-radius: 7px; font-size: 13px; }
+.side-nav .side-nav-item:hover { transform: none; }
+.side-nav .side-nav-item.is-active { background: var(--surface-soft); box-shadow: none; }
+.nav-label { margin: 12px 8px 4px; font-size: 12px; font-weight: 550; letter-spacing: 0; text-transform: none; }
+
+.sidebar-section-title {
+  min-height: 28px;
+  margin: 8px 0 0;
+  padding: 0 4px 0 7px;
+  font-size: 12px;
+}
+.sidebar-section-title-recent { margin-top: 8px; }
+.sidebar-section-action { width: 25px; height: 25px; }
+/* 「最近」标题行操作图标（···、铅笔）hover/focus 才显现，与项目区一致 */
+.sidebar-section-title .sidebar-section-actions {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .12s ease;
+}
+.sidebar-section-title:hover .sidebar-section-actions,
+.sidebar-section-title:focus-within .sidebar-section-actions {
+  opacity: 1;
+  pointer-events: auto;
+}
+/* 菜单打开时（Radix 在触发器上标 data-state=open）保持整组图标可见，
+   避免指针移入菜单后触发器行淡出、菜单悬空 */
+.sidebar-section-title:has([data-state="open"]) .sidebar-section-actions,
+.sidebar-feature-entry:has([data-state="open"]) .sidebar-feature-actions,
+.session-group-head:has([data-state="open"]) .session-group-actions {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* 工作区选择菜单（「项目」行「打开文件夹」）：完整路径单行省略 */
+.sidebar-workspace-menu { max-width: 320px; }
+.sidebar-workspace-menu .sidebar-workspace-menu-path {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* 条目行 28px（参考图密度）：单行标题 + 前置状态记号 */
+.session-row { min-height: 28px; padding-block: 3px; border-radius: 7px; }
+.session-row.active { box-shadow: none; }
+
+/* ── 会话状态记号 ─────────────────────────────────
+   固定 14px 记号槽（与组头 14px 文件夹图标同宽）：6px 灰点、12px 运行动画
+   与文件夹图标混排时同列居中，标题 / 文件夹名起点对齐。 */
+.session-status {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  display: grid;
+  place-items: center;
+}
+/* 非运行（已完成/空闲/归档等）：6px 弱色灰点（--muted-2）。 */
+.session-status-dot {
+  width: 6px;
+  height: 6px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--muted-2);
+}
+/* 运行中 / 正在进行：12px 马赛克点状旋转圈。8 点圆环整体按 steps(8)
+   步进旋转（每步 45°），透明度渐变形成拖尾；只动 transform（合成器属性）。 */
+.session-status-running {
+  flex: none;
+  color: #3b82f6;
+  animation: session-running-spin .8s steps(8, end) infinite;
+}
+.session-status-running circle { fill: currentColor; }
+@keyframes session-running-spin {
+  to { transform: rotate(360deg); }
+}
+/* 减少动态：静止显示点状圆环 */
+@media (prefers-reduced-motion: reduce) {
+  .session-status-running { animation: none; }
+}
+
+/* ── 会话分组（按工作区）：文件夹图标 + 名称 + 数量；hover 换出整理/新建操作 ── */
+.session-group { min-width: 0; }
+.session-group-head { position: relative; min-width: 0; display: flex; align-items: center; }
+/* 组行 28px（参考图密度）；gap 与 .session-row 的 9px 一致 ——
+   记号槽同宽 + 间距同值 + 缩进归零，三者共同保证组头/行两列对齐 */
+.session-group-head .session-group-title {
+  flex: 1;
+  min-width: 0;
+  height: 28px;
+  gap: 9px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 560;
+  letter-spacing: 0;
+}
+.session-group-title svg { flex: none; }
+.session-group-title .session-group-folder { color: var(--muted-2); }
+.session-group-title:hover .session-group-folder { color: inherit; }
+.session-group-title em { transition: opacity .12s ease; }
+.session-group-actions {
+  position: absolute;
+  top: 50%;
+  right: 2px;
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  transform: translateY(-50%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .12s ease;
+}
+.session-group-head:hover .session-group-actions,
+.session-group-head:focus-within .session-group-actions { opacity: 1; pointer-events: auto; }
+.session-group-head:hover .session-group-title em,
+.session-group-head:focus-within .session-group-title em { opacity: 0; }
+/* 组内会话不再额外缩进：状态记号列与组头文件夹图标列同 x、
+   会话标题与文件夹名同 x（对齐需求），层级靠图标/配色区分 */
+.session-group-items { padding-left: 0; }
+/* 已归档分组：置于列表尾部、标题弱化与常规分组区分；行右键菜单提供「恢复/删除」 */
+.session-group-archived { margin-top: 6px; }
+.session-group-archived .session-group-title { color: var(--muted-2); }
+.session-group-archived .session-group-title:hover { color: var(--muted); }
+.side-search { height: 30px; border-radius: 7px; }
+.side-search input { font-size: 12px; }
+.sidebar-empty-label { margin-top: 10px; }
+.sidebar-scroll {
+  min-height: 0;
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+}
+.sidebar-scroll > * { flex: none; }
+
+.sidebar-scroll::-webkit-scrollbar { display: block; width: 4px; }
+.sidebar-scroll::-webkit-scrollbar-thumb { border-radius: var(--radius-pill); background: var(--line-strong); }
+.sidebar-scroll::-webkit-scrollbar-track { background: transparent; }
+
+.sidebar-foot { flex: none; padding-top: 2px; }
+.sidebar-foot > button { min-height: 32px; padding: 2px 6px !important; }
+.sidebar-foot [data-slot="avatar"] { width: 24px; height: 24px; }
+.sidebar-user { min-height: 32px; margin-bottom: 0; }
+
+.sidebar-resizer {
+  position: relative;
+  z-index: 45;
+  width: 1px;
+  margin-left: -1px;
+  background: transparent;
+}
+.sidebar-resizer::before { position: absolute; inset: 0 -4px; content: ""; }
+.sidebar-resizer > div { display: none; }
+
+@media (max-width: 980px) {
+  .mobile-sidebar-drawer {
+    top: var(--desktop-titlebar-height);
+    height: calc(100% - var(--desktop-titlebar-height));
+  }
+  .mobile-sidebar-drawer .sidebar { height: 100%; border-radius: 0; }
+}
+
+/* ── Cursor 式工作区选择弹窗（components/WorkspacePickerMenu，精修 §4）──────
+   Recents / 项目条目：basename 主行 + 完整路径次行省略，当前项打勾；
+   容器沿用 .sidebar-workspace-menu 并覆盖为 12px 圆角 + --line 描边。 */
+.sidebar-workspace-menu {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.workspace-picker-item { align-items: center; }
+.workspace-picker-copy {
+  min-width: 0;
+  flex: 1;
+  display: grid;
+  gap: 0;
+}
+.workspace-picker-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 550;
+}
+.workspace-picker-path {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--muted-2);
+  font-size: 11.5px;
+}
+
+/* 组头运行指示（精修 §9）：与会话行同款小旋转圈，不再用蓝点/脉冲条重复表达 */
+.session-group-spinner { flex: none; color: var(--accent); }
+
+/* 「未归类」组（workspace_id 为 null 的历史会话）：默认折叠、标题弱化，
+   与已归档组同一层级的兜底容器视觉 */
+.session-group-unassigned { margin-top: 6px; }
+.session-group-unassigned .session-group-title { color: var(--muted-2); }
+.session-group-unassigned .session-group-title:hover { color: var(--muted); }
