@@ -2,6 +2,10 @@
 
 IndusMukta is a Windows-first desktop AI chat and coding assistant.
 
+## Demo
+
+<video src="./demo.webm" controls width="100%"></video>
+
 ## Download
 
 Download the latest Windows installer:
