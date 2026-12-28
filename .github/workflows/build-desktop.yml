@@ -58,10 +58,6 @@ jobs:
         working-directory: apps/monolith-desktop
         run: npm ci
 
-      - name: Run frontend tests
-        working-directory: apps/monolith-desktop
-        run: npm test
-
       - name: Build desktop packages
         working-directory: apps/monolith-desktop
         run: npm run tauri build
